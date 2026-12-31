@@ -1627,7 +1627,7 @@ function handleBlockAction(bid, act) {
   } else if (act === 'dice') {
     const vars = (BLOCK_META[blk.type]?.variants || []).map((x) => x[0]);
     const titleFonts = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.custom)).map((f) => f.family);
-    const enFonts = state.fonts.filter((f) => !f.hiddenInPicker && f.role === 'en-serif').map((f) => f.family);
+    const enFonts = state.fonts.filter((f) => !f.hiddenInPicker && (f.role.startsWith('en-') || f.custom)).map((f) => f.family);
     const bodyFonts = state.fonts.filter((f) => f.role === 'body').map((f) => f.family);
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     mutateDoc((d) => {
@@ -1638,6 +1638,7 @@ function handleBlockAction(bid, act) {
         title: pick(titleFonts),
         sub: pick(titleFonts),
         enSerif: pick(enFonts),
+        enScript: pick(enFonts),
         body: pick(bodyFonts),
       };
     });
@@ -1792,8 +1793,12 @@ function renderDrawer() {
         <select id="gFontTitle">${mkOpts((f) => f.role === 'title' || f.custom, curF.titleFont)}</select>
       </div>
       <div class="field">
-        <label>英文衬线副标</label>
-        <select id="gFontEn">${mkOpts((f) => f.role === 'en-serif' || f.custom, curF.enSerifFont)}</select>
+        <label>英文衬线副标（封面 / 章眉 / 摄影幕）</label>
+        <select id="gFontEn">${mkOpts((f) => f.role.startsWith('en-') || f.custom, curF.enSerifFont)}</select>
+      </div>
+      <div class="field">
+        <label>水墨留白 / 点缀英文字体</label>
+        <select id="gFontEnScript">${mkOpts((f) => f.role.startsWith('en-') || f.custom, curF.enScriptFont)}</select>
       </div>
       <div class="field">
         <label>正文阅读字体</label>
@@ -1833,6 +1838,9 @@ function renderDrawer() {
     };
     document.getElementById('gFontEn').onchange = (e) => {
       mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), enSerifFont: e.target.value }; });
+    };
+    document.getElementById('gFontEnScript').onchange = (e) => {
+      mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), enScriptFont: e.target.value }; });
     };
     document.getElementById('gFontBody').onchange = (e) => {
       mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), bodyFont: e.target.value }; });
@@ -1910,7 +1918,10 @@ function renderDrawer() {
     fieldsHtml += `<div class="field"><label>单块小标题字体</label><select id="edFontSub">${fontOpts((f) => f.role === 'title' || f.custom, blk.fontOverride?.sub)}</select></div>`;
   }
   if (['hero', 'chapter', 'cinema'].includes(blk.type)) {
-    fieldsHtml += `<div class="field"><label>单块英文字体</label><select id="edFontEn">${fontOpts((f) => f.role === 'en-serif' || f.custom, blk.fontOverride?.enSerif)}</select></div>`;
+    fieldsHtml += `<div class="field"><label>单块英文字体</label><select id="edFontEn">${fontOpts((f) => f.role.startsWith('en-') || f.custom, blk.fontOverride?.enSerif)}</select></div>`;
+  }
+  if (blk.type === 'ink') {
+    fieldsHtml += `<div class="field"><label>单块英文字体（手写 / 衬线 / 自定义）</label><select id="edFontEnScript">${fontOpts((f) => f.role.startsWith('en-') || f.custom, blk.fontOverride?.enScript)}</select></div>`;
   }
   if (blk.type === 'prose') {
     fieldsHtml += `<div class="field"><label>单块正文字体</label><select id="edFontBody">${fontOpts((f) => f.role === 'body' || f.custom, blk.fontOverride?.body)}</select></div>`;
@@ -1968,6 +1979,7 @@ function renderDrawer() {
   bindVal('edFontTitle', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), title: v || undefined }; }, 'change');
   bindVal('edFontSub', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), sub: v || undefined }; }, 'change');
   bindVal('edFontEn', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), enSerif: v || undefined }; }, 'change');
+  bindVal('edFontEnScript', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), enScript: v || undefined }; }, 'change');
   bindVal('edFontBody', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), body: v || undefined }; }, 'change');
   bindVal('edFontQuote', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), quote: v || undefined }; }, 'change');
   bindVal('edParas', (v) => { blk.paragraphs = v.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); });
@@ -2050,7 +2062,8 @@ document.getElementById('btnRandom').onclick = () => {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const st = pick(state.styles);
   const titlePool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.custom)).map((f) => f.family);
-  const enPool = state.fonts.filter((f) => !f.hiddenInPicker && f.role === 'en-serif').map((f) => f.family);
+  const enPool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'en-serif' || f.role === 'en-sans')).map((f) => f.family);
+  const enScriptPool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role.startsWith('en-') || f.custom)).map((f) => f.family);
   const bodyPool = state.fonts.filter((f) => f.role === 'body').map((f) => f.family);
   const proseLayout = pick(['narrow-left', 'offset-left', 'standard']);
   const quoteLayout = pick(['italic-right', 'center-red', 'left-tick']);
@@ -2061,6 +2074,7 @@ document.getElementById('btnRandom').onclick = () => {
       titleFont: pick(titlePool),
       subtitleFont: pick(titlePool),
       enSerifFont: pick(enPool),
+      enScriptFont: pick(enScriptPool),
       bodyFont: pick(bodyPool),
     };
     d.blocks.forEach((b) => {
