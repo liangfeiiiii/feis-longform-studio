@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>长图文积木台 · Feis Longform Studio</title>
+<script src="/preload.js"></script>
+<style>
+  :root {
+    --ui-bg: var(--background, var(--color-background-primary, #f6f5f2));
+    --ui-card: var(--card, var(--color-background-secondary, #ffffff));
+    --ui-muted-bg: var(--muted, var(--color-background-tertiary, #eceae4));
+    --ui-fg: var(--foreground, var(--color-text-primary, #1d1d1f));
+    --ui-fg2: var(--muted-foreground, var(--color-text-secondary, #6e6d68));
+    --ui-border: var(--border-color, var(--color-border-primary, rgba(28,27,25,0.12)));
+    --ui-accent: #9E3427;
+    --ui-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--ui-bg); color: var(--ui-fg); font-family: var(--ui-font); font-size: 12.5px; line-height: 1.45; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+
+  /* Topbar */
+  .topbar { flex-shrink: 0; padding: 9px 10px 8px; border-bottom: 1px solid var(--ui-border); background: var(--ui-card); display: flex; flex-direction: column; gap: 7px; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .row-between { justify-content: space-between; }
+  .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .brand-mark { width: 18px; height: 18px; border-radius: 5px; background: #1C1B19; color: #EFECE4; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+
+  .btn { appearance: none; border: 1px solid var(--ui-border); background: var(--ui-card); color: var(--ui-fg); border-radius: 7px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; transition: background .15s, border-color .15s; }
+  .btn:hover { background: var(--ui-muted-bg); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.primary { background: #1C1B19; color: #F5F3EC; border-color: #1C1B19; font-weight: 500; }
+  .btn.primary:hover { background: #33312D; }
+  .btn.accent { background: var(--ui-accent); color: #fff; border-color: var(--ui-accent); font-weight: 500; }
+  .btn.xs { padding: 2px 7px; font-size: 11px; border-radius: 5px; }
+
+  select.sel { border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-fg); border-radius: 6px; padding: 3px 6px; font-size: 11.5px; max-width: 155px; outline: none; }
+
+  .style-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; }
+  .style-pills::-webkit-scrollbar { display: none; }
+  .pill { border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-fg2); border-radius: 999px; padding: 3px 9px; font-size: 11px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .pill.active { background: #1C1B19; color: #F5F3EC; border-color: #1C1B19; font-weight: 500; }
+  .swatch { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); }
+
+  /* Main layout */
+  .main { flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; }
+  .stage-wrap { flex: 1; min-width: 0; overflow-y: auto; padding: 14px 10px 64px; display: flex; flex-direction: column; align-items: center; background: var(--ui-bg); }
+  .phone-shell { width: 360px; max-width: 100%; box-shadow: 0 12px 42px rgba(0,0,0,.16); border-radius: 6px; overflow: hidden; position: relative; transform-origin: top center; }
+
+  /* Drawer / Inspector (side-by-side on wide screens, slide-over on narrow aux pane) */
+  .drawer { width: 300px; max-width: 92vw; flex-shrink: 0; border-left: 1px solid var(--ui-border); background: var(--ui-card); display: flex; flex-direction: column; overflow: hidden; }
+  .drawer.hidden { display: none; }
+  @media (max-width: 700px) {
+    .drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; box-shadow: -12px 0 36px rgba(0,0,0,.22); }
+  }
+  .drawer-head { padding: 10px 12px; border-bottom: 1px solid var(--ui-border); display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 12.5px; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 11px; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--ui-fg2); font-weight: 500; }
+  .field input[type="text"], .field textarea, .field select {
+    width: 100%; border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-fg);
+    border-radius: 6px; padding: 6px 8px; font-size: 12px; font-family: inherit; outline: none;
+  }
+  .field textarea { min-height: 82px; resize: vertical; line-height: 1.6; }
+
+  /* Block hover bar */
+  .blk-wrap { position: relative; outline: 1.5px solid transparent; transition: outline-color .14s; }
+  .blk-wrap:hover { outline-color: rgba(158, 52, 39, 0.45); outline-offset: -1.5px; }
+  .blk-wrap.selected { outline-color: #9E3427; outline-offset: -1.5px; }
+  .blk-bar {
+    position: absolute; top: 6px; right: 6px; z-index: 15;
+    display: none; align-items: center; gap: 3px;
+    background: rgba(24,24,23,0.88); backdrop-filter: blur(8px);
+    padding: 3px 5px; border-radius: 7px; box-shadow: 0 4px 14px rgba(0,0,0,.28);
+  }
+  .blk-wrap:hover .blk-bar, .blk-wrap.selected .blk-bar { display: flex; }
+  .blk-bar button {
+    border: 0; background: transparent; color: #F2F0E8; font-size: 10.5px;
+    padding: 2px 5px; border-radius: 4px; cursor: pointer; white-space: nowrap;
+  }
+  .blk-bar button:hover { background: rgba(255,255,255,.16); }
+  .blk-tag { color: rgba(242,240,232,.56); font-size: 10px; padding: 0 4px; }
+
+  .add-strip { width: 360px; max-width: 100%; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+
+  /* Image pool & font dropzone */
+  .drop-box { border: 1.5px dashed var(--ui-border); border-radius: 8px; padding: 14px 10px; text-align: center; color: var(--ui-fg2); font-size: 11.5px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .drop-box:hover, .drop-box.over { border-color: var(--ui-accent); background: rgba(158,52,39,.05); color: var(--ui-fg); }
+  .img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .img-thumb { aspect-ratio: 1; border-radius: 5px; overflow: hidden; border: 1.5px solid transparent; cursor: pointer; background: var(--ui-muted-bg); position: relative; }
+  .img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-thumb.active, .img-thumb:hover { border-color: var(--ui-accent); }
+
+  .font-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 8px; border: 1px solid var(--ui-border); border-radius: 7px; background: var(--ui-bg); }
+  .font-item-name { font-size: 12px; font-weight: 500; }
+  .font-item-sub { font-size: 10.5px; color: var(--ui-fg2); }
+  .warn-box { background: rgba(158,52,39,.1); border: 1px solid rgba(158,52,39,.28); color: #9E3427; border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.5; }
+
+  /* Export result banner */
+  .export-bar { flex-shrink: 0; padding: 8px 12px; background: #1C1B19; color: #F5F3EC; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+  .export-bar.hidden { display: none; }
+  .export-bar .btn { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.22); }
+  .export-bar .btn.accent { background: #EFECE4; color: #1C1B19; border-color: #EFECE4; font-weight: 600; }
+
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1C1B19; color: #F5F3EC; padding: 7px 14px; border-radius: 999px; font-size: 12px; z-index: 99; pointer-events: none; opacity: 0; transition: opacity .18s; }
+  .toast.show { opacity: 1; }
+
+  /* ==================== 预览画布样式（与 renderer.mjs 100% 同构） ==================== */
+  .page { position: relative; width: 360px; background-color: var(--bg); background-repeat: repeat; background-size: 180px 180px; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  .cjk-gap { display: inline-block; width: 0.2em; }
+  .nowrap { white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; }
+  .em-ink { font-weight: 400; color: var(--ink); }
+  .punct-hang { display: inline-block; width: 0; overflow: visible; }
+
+  .hero-cinema { position: relative; width: 360px; height: 552px; overflow: hidden; background: #141615; }
+  .hero-cinema img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; filter: brightness(0.84) contrast(1.06) saturate(0.92); }
+  .hero-cinema::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(16,17,15,.30) 0%, rgba(16,17,15,.08) 28%, rgba(16,17,15,.26) 56%, rgba(12,13,11,.74) 100%); pointer-events: none; }
+  .hero-cinema-inner { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 24px 32px; color: #F7F5EF; }
+  .hero-brand { font-family: var(--f-en-sans); font-size: 11.5px; letter-spacing: 0.22em; color: rgba(247,245,239,0.88); }
+  .hero-stack { margin-top: auto; margin-bottom: 30px; text-align: center; }
+  .hero-zh { font-family: var(--f-title); font-size: 29px; font-weight: 400; line-height: 1.38; letter-spacing: 0.08em; color: #FAF8F2; text-shadow: 0 2px 16px rgba(0,0,0,0.36); }
+  .hero-zh span { display: block; }
+  .hero-en { margin: 8px 0; font-family: var(--f-en-serif); font-size: 14.5px; font-weight: 400; letter-spacing: 0.04em; line-height: 1.36; color: rgba(250,248,242,0.92); text-transform: uppercase; text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
+  .hero-en span { display: block; }
+  .hero-foot { text-align: center; }
+  .hero-foot-zh { font-family: var(--f-quote); font-size: 11.5px; letter-spacing: 0.22em; color: rgba(247,245,239,0.84); }
+  .hero-foot-en { margin-top: 3px; font-family: var(--f-en-serif); font-size: 10.5px; letter-spacing: 0.08em; color: rgba(247,245,239,0.62); text-transform: uppercase; }
+
+  .hero-rail { padding: 32px 28px 16px; }
+  .hero-rail .brand-plain { font-family: var(--f-en-sans); font-size: 11.5px; letter-spacing: 0.16em; color: var(--muted); margin-bottom: 32px; }
+  .rail-box { position: relative; padding-left: 16px; }
+  .rail-box::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--rule); }
+  .rail-box::after { content: ""; position: absolute; left: -1.5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .rail-title { font-family: var(--f-title); font-size: 27px; font-weight: 400; line-height: 1.34; letter-spacing: 0.03em; color: var(--ink); }
+  .rail-title span { display: block; }
+  .rail-en { margin-top: 14px; font-family: var(--f-en-serif); font-style: italic; font-size: 15px; letter-spacing: 0.03em; color: var(--muted); }
+  .rail-photo { margin-top: 24px; margin-left: 16px; }
+  .rail-photo img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+
+  .hero-overlap { padding: 30px 28px 18px; }
+  .hero-overlap .brand-plain { font-family: var(--f-en-sans); font-size: 11.5px; letter-spacing: 0.16em; color: var(--muted); margin-bottom: 24px; }
+  .overlap-stage { position: relative; min-height: 316px; }
+  .overlap-photo { width: 220px; margin-left: auto; padding-top: 44px; }
+  .overlap-photo img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; filter: grayscale(100%) contrast(0.96) brightness(1.04); }
+  .overlap-title { position: absolute; top: 0; left: 0; width: 266px; font-family: var(--f-title); font-size: 26.5px; font-weight: 400; line-height: 1.34; color: var(--ink); z-index: 3; text-shadow: 0 0 12px var(--bg); }
+  .overlap-title span { display: block; }
+
+  .ink-blk { position: relative; height: 396px; overflow: hidden; }
+  .ink-art { position: absolute; top: 10px; width: 244px; height: auto; filter: contrast(1.22) brightness(1.09); mix-blend-mode: multiply; opacity: 0.94; pointer-events: none; }
+  .ink-right .ink-art { right: -12px; -webkit-mask-image: linear-gradient(to left, #000 72%, transparent 100%), linear-gradient(to bottom, #000 82%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to left, #000 72%, transparent 100%), linear-gradient(to bottom, #000 82%, transparent 100%); mask-composite: intersect; }
+  .ink-left .ink-art { left: -12px; transform: scaleX(-1); -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%), linear-gradient(to bottom, #000 82%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, #000 72%, transparent 100%), linear-gradient(to bottom, #000 82%, transparent 100%); mask-composite: intersect; }
+  .ink-vert { position: absolute; top: 42px; writing-mode: vertical-rl; font-family: var(--f-title); font-size: 27px; letter-spacing: 0.24em; line-height: 1.5; color: var(--ink); }
+  .ink-right .ink-vert { left: 48px; }
+  .ink-left .ink-vert { right: 48px; }
+  .ink-script-a { position: absolute; top: 196px; font-family: var(--f-en-script); font-size: 16px; color: var(--muted); transform: rotate(-2.5deg); }
+  .ink-right .ink-script-a { left: 36px; }
+  .ink-left .ink-script-a { right: 36px; }
+  .ink-mid { position: absolute; top: 238px; font-family: var(--f-sub); font-size: 17.5px; letter-spacing: 0.14em; line-height: 1.82; color: var(--ink); }
+  .ink-right .ink-mid { left: 52px; }
+  .ink-left .ink-mid { right: 52px; text-align: right; }
+  .ink-mid span { display: block; }
+  .ink-script-b { margin-top: 2px; font-family: var(--f-en-script); font-size: 14.5px; letter-spacing: 0.02em; color: var(--muted); }
+  .ink-focal { position: absolute; bottom: 24px; text-align: center; }
+  .ink-right .ink-focal { right: 64px; }
+  .ink-left .ink-focal { left: 64px; }
+  .ink-focal-char { font-family: var(--f-title); font-size: 46px; line-height: 1.1; color: var(--accent); }
+  .ink-focal-en { margin-top: 2px; font-family: var(--f-en-script); font-size: 14px; color: var(--muted); }
+
+  .ch-split { display: flex; justify-content: space-between; align-items: baseline; padding: 34px 28px 6px; }
+  .ch-center { text-align: center; padding: 38px 28px 8px; }
+  .ch-zh { font-family: var(--f-sub); font-size: 21px; letter-spacing: 0.14em; color: var(--ink); }
+  .ch-en { font-family: var(--f-en-serif); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .ch-center .ch-en { display: block; margin-top: 4px; }
+
+  .prose-narrow-left { padding: 26px 68px 8px 54px; }
+  .prose-offset-left { padding: 28px 78px 8px 28px; }
+  .prose-offset-right { padding: 28px 28px 8px 78px; }
+  .prose-standard { padding: 28px 28px 8px 28px; }
+  .body-p { font-family: var(--f-body); font-size: 14px; font-weight: 300; line-height: 1.92; letter-spacing: 0.03em; color: var(--ink-body); text-align: left; text-wrap: pretty; line-break: strict; }
+  .body-p + .body-p { margin-top: 20px; }
+
+  .q-italic-right { padding: 28px 34px 26px 76px; text-align: right; }
+  .q-italic-right .q-inner { display: inline-block; text-align: left; font-family: var(--f-quote); font-size: 15.5px; line-height: 1.85; letter-spacing: 0.05em; color: var(--ink); transform: skewX(-10deg); }
+  .q-center-red { padding: 38px 30px 30px; text-align: center; }
+  .q-red-mark { width: 26px; height: 1px; background: var(--accent); margin: 0 auto 22px; }
+  .q-center-red .q-inner { font-family: var(--f-quote); font-size: 18px; line-height: 1.72; letter-spacing: 0.03em; color: var(--ink); }
+  .q-left-tick { padding: 30px 40px 26px 46px; }
+  .q-left-tick .q-inner { border-left: 1px solid var(--accent); padding-left: 14px; font-family: var(--f-quote); font-size: 16px; line-height: 1.8; color: var(--ink); }
+  .q-inner > span { display: block; }
+  .q-inner .hl { display: inline; color: var(--accent); }
+
+  .cinema-cut { position: relative; width: 360px; height: 356px; overflow: hidden; background: #141615; margin-top: 30px; }
+  .cinema-cut img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.8) contrast(1.06); }
+  .cinema-cut::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,15,18,.42) 0%, rgba(12,15,18,.12) 48%, rgba(10,12,14,.68) 100%); pointer-events: none; }
+  .cinema-copy { position: absolute; left: 24px; right: 24px; z-index: 2; text-align: center; color: #F7F5EF; }
+  .cinema-bottom .cinema-copy { bottom: 32px; }
+  .cinema-top .cinema-copy { top: 42px; }
+  .cinema-zh { font-family: var(--f-title); font-size: 26px; letter-spacing: 0.12em; line-height: 1.4; text-shadow: 0 2px 14px rgba(0,0,0,0.42); }
+  .cinema-en { margin-top: 6px; font-family: var(--f-en-serif); font-size: 13px; letter-spacing: 0.06em; color: rgba(247,245,239,0.88); text-transform: uppercase; }
+
+  .colophon-ink { position: relative; width: 360px; height: 214px; overflow: hidden; background: #171918; margin-top: 42px; }
+  .colophon-ink img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; filter: invert(100%) contrast(0.75) brightness(0.26); opacity: 0.85; }
+  .colophon-ink-inner { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle at center, rgba(20,22,21,.15) 0%, rgba(16,18,17,.65) 100%); }
+  .colophon-brand { font-family: var(--f-en-sans); font-size: 17px; letter-spacing: 0.24em; color: rgba(246,244,238,0.92); }
+  .colophon-line { width: 24px; height: 1px; background: rgba(246,244,238,0.28); margin: 14px 0; }
+  .colophon-sub { font-family: var(--f-quote); font-size: 11px; letter-spacing: 0.24em; color: rgba(246,244,238,0.58); }
+  .colophon-clean { padding: 54px 28px 36px; display: flex; justify-content: space-between; align-items: baseline; }
+  .colophon-clean .cb { font-family: var(--f-en-sans); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); }
+  .colophon-clean .cs { font-family: var(--f-quote); font-size: 11px; letter-spacing: 0.18em; color: var(--muted); opacity: 0.78; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="row row-between">
+      <div class="row">
+        <span class="brand"><span class="brand-mark">积</span>长图文积木台</span>
+        <select id="docSelect" class="sel" title="切换文章"></select>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnRandom" title="在安全审美库内随机碰撞风格与字体">🎲 随机</button>
+        <button class="btn" id="btnUndo" title="撤回上一次改动" disabled>↩</button>
+        <button class="btn" id="btnFonts" title="管理内置字体或拖入新字体">🔤 字体</button>
+        <button class="btn primary" id="btnExport">导出 1080px</button>
+      </div>
+    </div>
+    <div class="style-pills" id="stylePills"></div>
+    <div class="row" style="gap:5px;">
+      <select id="selTitleFont" class="sel" title="全局标题字体"></select>
+      <select id="selEnFont" class="sel" title="全局英文字体"></select>
+      <select id="selBodyFont" class="sel" title="全局正文字体"></select>
+    </div>
+  </header>
+
+  <div class="export-bar hidden" id="exportBar">
+    <span id="exportInfo">已导出真 1080px 高清切片</span>
+    <div class="row">
+      <button class="btn accent" id="btnCopyWx">一键复制贴进公众号</button>
+      <button class="btn" id="btnOpenDir">打开文件夹</button>
+      <button class="btn xs" id="btnCloseExport">×</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="phone-shell" id="phoneShell">
+        <article class="page" id="canvasPage"></article>
+      </div>
+      <div class="add-strip" id="addStrip"></div>
+    </div>
+    <aside class="drawer hidden" id="drawer">
+      <div class="drawer-head">
+        <span id="drawerTitle">积木编辑</span>
+        <button class="btn xs" id="btnCloseDrawer">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BLOCK_META = {
+  hero:     { label: '开篇封面', variants: [['cinema', '全出血诗阵'], ['rail', '左标尺报头'], ['overlap', '字压图角']] },
+  ink:      { label: '水墨留白', variants: [['right-branch', '右枝左竖排'], ['left-branch', '左枝右竖排']] },
+  chapter:  { label: '双语章眉', variants: [['split', '左右对齐'], ['center', '居中微标']] },
+  prose:    { label: '正文段落', variants: [['narrow-left', '左偏窄栏'], ['offset-left', '偏左错落'], ['offset-right', '偏右错落'], ['standard', '标准书页']] },
+  quote:    { label: '金句落版', variants: [['italic-right', '右斜细宋'], ['center-red', '居中红标尺'], ['left-tick', '左齐微竖线']] },
+  cinema:   { label: '摄影硬切', variants: [['bottom-copy', '底部压字'], ['top-copy', '顶部压字'], ['pure', '纯图留白']] },
+  colophon: { label: '刊尾落款', variants: [['ink-mountain', '暗墨山水'], ['clean', '极简留白']] },
+};
+
+const state = {
+  docs: [],
+  doc: null,
+  styles: [],
+  fonts: [],
+  zhuanSet: new Set(),
+  imagePool: [],
+  imageCache: new Map(), // localPath -> dataUrl
+  loadedFonts: new Set(),
+  selectedBlockId: null,
+  drawerMode: '', // '' | 'block' | 'fonts'
+  undoStack: [],
+  exportResult: null,
+  exporting: false,
+  saveTimer: null,
+};
+
+function sidecarFetch(url, options) {
+  if (window.sidecar && typeof window.sidecar.fetch === 'function') {
+    return window.sidecar.fetch(url, options);
+  }
+  return fetch(url, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
+  });
+}
+
+async function callTool(name, args = {}) {
+  const res = await sidecarFetch('/api/tool', {
+    method: 'POST',
+    body: JSON.stringify({ name, arguments: args }),
+  });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok || payload.ok === false) throw new Error(payload.error || `HTTP ${res.status}`);
+  return payload.data;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function applyCuviiText(text, emphasis = []) {
+  let s = esc(String(text || '').trim());
+  const stashed = [];
+  const stash = (f) => { const k = `\x00P${stashed.length}\x00`; stashed.push(f); return k; };
+  for (const em of emphasis || []) {
+    const e = esc(em);
+    if (e && s.includes(e)) s = s.replace(e, stash(`<strong class="em-ink">${applyCuviiInner(e)}</strong>`));
+  }
+  if (s.length > 12) {
+    s = s.replace(/([\u4e00-\u9fff]{3,4}[。？！…」”]?)$/, (m) => stash(`<span class="nowrap">${m}</span>`));
+  }
+  s = applyCuviiInner(s);
+  stashed.forEach((f, i) => { s = s.replace(`\x00P${i}\x00`, f); });
+  return s;
+}
+
+function applyCuviiInner(s) {
+  const toks = [];
+  const hold = (f) => { const k = `\x01T${toks.length}\x01`; toks.push(f); return k; };
+  while (/([\u4e00-\u9fffA-Za-z0-9])(·[\u4e00-\u9fffA-Za-z0-9])/.test(s)) {
+    s = s.replace(/([\u4e00-\u9fffA-Za-z0-9])(·[\u4e00-\u9fffA-Za-z0-9])/, (_, a, b) => hold(`<span class="nowrap">${a}${b}</span>`));
+  }
+  s = s.replace(/(\d+(?:\.\d+)?)\s*(年|月|日|天|小时|分钟|秒|倍|成|%|万|亿|吨|张|条|段|版|种|组|个|次|px|KB|MB|GB)/g, (_, n, u) => {
+    if (u === '%') return hold(`<span class="nowrap num">${n}%</span>`);
+    const g = u.charCodeAt(0) > 127 ? '<span class="cjk-gap"></span>' : '';
+    return hold(`<span class="nowrap"><span class="num">${n}</span>${g}${u}</span>`);
+  });
+  s = s.replace(/(《[^》]{1,10}》)/g, (m) => hold(`<span class="nowrap">${m}</span>`));
+  s = s.replace(/([\u4e00-\u9fff])[ \t]+([A-Za-z0-9])/g, '$1<span class="cjk-gap"></span>$2');
+  s = s.replace(/([A-Za-z0-9%])[ \t]+([\u4e00-\u9fff])/g, '$1<span class="cjk-gap"></span>$2');
+  s = s.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, '$1<span class="cjk-gap"></span>$2');
+  s = s.replace(/([A-Za-z0-9%])([\u4e00-\u9fff])/g, '$1<span class="cjk-gap"></span>$2');
+  toks.forEach((f, i) => { s = s.replace(`\x01T${i}\x01`, f); });
+  return s;
+}
+
+function formatCenteredLine(line) {
+  const t = String(line || '').trim();
+  if (t && '。？！，、；：'.includes(t[t.length - 1])) {
+    return `${applyCuviiInner(esc(t.slice(0, -1)))}<span class="punct-hang">${esc(t[t.length - 1])}</span>`;
+  }
+  return applyCuviiInner(esc(t));
+}
+
+function textureUri(kind, bgHex) {
+  const eb = encodeURIComponent(bgHex);
+  if (kind === 'linen') {
+    return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><defs><filter id='w1'><feTurbulence type='fractalNoise' baseFrequency='0.85 0.06' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><filter id='w2'><feTurbulence type='fractalNoise' baseFrequency='0.06 0.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><filter id='g1'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter></defs><rect width='180' height='180' fill='${eb}'/><rect width='180' height='180' filter='url(%23w1)' opacity='0.14'/><rect width='180' height='180' filter='url(%23w2)' opacity='0.13'/><rect width='180' height='180' filter='url(%23g1)' opacity='0.045'/></svg>`;
+  }
+  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><defs><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter></defs><rect width='200' height='200' fill='${eb}'/><rect width='200' height='200' filter='url(%23n)' opacity='0.035'/></svg>`;
+}
+
+function getStyleObj() {
+  return state.styles.find((s) => s.id === state.doc?.style) || state.styles[0];
+}
+
+function checkZhuanMissing(text) {
+  if (!state.zhuanSet.size || !text) return [];
+  const miss = [];
+  for (const ch of text) {
+    if (ch >= '\u4e00' && ch <= '\u9fff' && !state.zhuanSet.has(ch) && !miss.includes(ch)) miss.push(ch);
+  }
+  return miss;
+}
+
+async function ensureFontLoaded(fontObj) {
+  if (!fontObj || fontObj.system || state.loadedFonts.has(fontObj.id)) return;
+  state.loadedFonts.add(fontObj.id);
+  try {
+    const res = await callTool('fetch_font', { fontId: fontObj.id });
+    const face = new FontFace(res.family, `url(${res.dataUrl})`, {
+      weight: String(res.weight || 400),
+      style: res.italic ? 'italic' : 'normal',
+    });
+    await face.load();
+    document.fonts.add(face);
+  } catch (e) {
+    state.loadedFonts.delete(fontObj.id);
+  }
+}
+
+async function loadAllNeededFonts() {
+  const nonSys = state.fonts.filter((f) => !f.system);
+  await Promise.all(nonSys.map(ensureFontLoaded));
+}
+
+async function ensureImage(localPath) {
+  if (!localPath) return '';
+  if (localPath.startsWith('data:') || localPath.startsWith('http')) return localPath;
+  if (state.imageCache.has(localPath)) return state.imageCache.get(localPath);
+  try {
+    const res = await callTool('fetch_image', { path: localPath });
+    state.imageCache.set(localPath, res.dataUrl);
+    return res.dataUrl;
+  } catch {
+    return '';
+  }
+}
+
+function pushUndo() {
+  if (!state.doc) return;
+  state.undoStack.push(JSON.stringify(state.doc));
+  if (state.undoStack.length > 25) state.undoStack.shift();
+  document.getElementById('btnUndo').disabled = state.undoStack.length === 0;
+}
+
+function scheduleSave() {
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(() => {
+    if (state.doc) callTool('save_doc', { doc: state.doc }).catch(() => {});
+  }, 450);
+}
+
+function mutateDoc(fn, shouldSave = true) {
+  pushUndo();
+  fn(state.doc);
+  renderAll();
+  if (shouldSave) scheduleSave();
+}
+
+function getImgUrlSync(p) {
+  if (!p) return '';
+  if (p.startsWith('data:') || p.startsWith('http')) return p;
+  if (state.imageCache.has(p)) return state.imageCache.get(p);
+  ensureImage(p).then((url) => { if (url) renderCanvas(); });
+  return '';
+}
+
+function inlineStyleOv(b) {
+  const o = b.fontOverride || {};
+  const arr = [];
+  if (o.title) arr.push(`--f-title:"${o.title}","Songti SC",serif`);
+  if (o.sub) arr.push(`--f-sub:"${o.sub}","Songti SC",serif`);
+  if (o.body) arr.push(`--f-body:"${o.body}","PingFang SC",sans-serif`);
+  if (o.enSerif) arr.push(`--f-en-serif:"${o.enSerif}","Cormorant Garamond",serif`);
+  if (o.enScript) arr.push(`--f-en-script:"${o.enScript}","La Belle Aurore",cursive`);
+  if (o.quote) arr.push(`--f-quote:"${o.quote}","Songti SC",serif`);
+  return arr.length ? ` style="${arr.join(';')}"` : '';
+}
+
+function renderBlockHtml(b) {
+  const brand = esc(state.doc.brand || 'WantUKnow');
+  const v = b.variant || '';
+  const ov = inlineStyleOv(b);
+
+  if (b.type === 'hero') {
+    const tLines = (b.titleLines || []).filter(Boolean);
+    const eLines = (b.enLines || []).filter(Boolean);
+    const img = getImgUrlSync(b.image);
+    if (v === 'rail') {
+      return `<section class="hero-rail"${ov}><div class="brand-plain">${brand}</div><div class="rail-box"><h1 class="rail-title">${tLines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1></div>${eLines.length ? `<div class="rail-en">${esc(eLines.join(' · '))}</div>` : ''}${img ? `<div class="rail-photo"><img src="${img}"/></div>` : ''}</section>`;
+    }
+    if (v === 'overlap') {
+      return `<section class="hero-overlap"${ov}><div class="brand-plain">${brand}</div><div class="overlap-stage">${img ? `<div class="overlap-photo"><img src="${img}"/></div>` : ''}<h1 class="overlap-title">${tLines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1></div></section>`;
+    }
+    const topZh = tLines.slice(0, 1);
+    const botZh = tLines.slice(1);
+    return `<section class="hero-cinema"${ov}>${img ? `<img src="${img}"/>` : ''}<div class="hero-cinema-inner"><div class="hero-brand">${brand}</div><div class="hero-stack"><h1 class="hero-zh">${topZh.map((l) => `<span>${esc(l)}</span>`).join('')}</h1>${eLines.length ? `<div class="hero-en">${eLines.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}${botZh.length ? `<div class="hero-zh">${botZh.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}</div><div class="hero-foot">${b.footZh ? `<div class="hero-foot-zh">${esc(b.footZh)}</div>` : ''}${b.footEn ? `<div class="hero-foot-en">${esc(b.footEn)}</div>` : ''}</div></div></section>`;
+  }
+
+  if (b.type === 'ink') {
+    const img = getImgUrlSync(b.image);
+    const cls = v === 'left-branch' ? 'ink-left' : 'ink-right';
+    const midLines = (b.midLines || []).filter(Boolean);
+    return `<section class="ink-blk ${cls}"${ov}>${img ? `<img class="ink-art" src="${img}"/>` : ''}${b.vertText ? `<div class="ink-vert">${esc(b.vertText)}</div>` : ''}${b.scriptA ? `<div class="ink-script-a">${esc(b.scriptA)}</div>` : ''}<div class="ink-mid">${midLines.map((l) => `<span>${esc(l)}</span>`).join('')}${b.scriptB ? `<div class="ink-script-b">${esc(b.scriptB)}</div>` : ''}</div>${b.focalChar ? `<div class="ink-focal"><div class="ink-focal-char">${esc(b.focalChar)}</div>${b.focalEn ? `<div class="ink-focal-en">${esc(b.focalEn)}</div>` : ''}</div>` : ''}</section>`;
+  }
+
+  if (b.type === 'chapter') {
+    return `<section class="${v === 'center' ? 'ch-center' : 'ch-split'}"${ov}><span class="ch-zh">${esc(b.zh || '')}</span><span class="ch-en">${esc(b.en || '')}</span></section>`;
+  }
+
+  if (b.type === 'prose') {
+    const paras = Array.isArray(b.paragraphs) ? b.paragraphs : [b.text || ''];
+    return `<section class="prose-${v || 'narrow-left'}"${ov}>${paras.filter(Boolean).map((t) => `<p class="body-p">${applyCuviiText(t, b.emphasis || [])}</p>`).join('')}</section>`;
+  }
+
+  if (b.type === 'quote') {
+    const lines = (b.lines || []).filter(Boolean);
+    const hl = b.highlight || '';
+    const isCenter = v === 'center-red';
+    const cls = isCenter ? 'q-center-red' : v === 'left-tick' ? 'q-left-tick' : 'q-italic-right';
+    const inner = lines.map((l) => {
+      const base = isCenter ? formatCenteredLine(l) : esc(l);
+      const eh = esc(hl);
+      return `<span>${hl && base.includes(eh) ? base.replace(eh, `<span class="hl">${eh}</span>`) : base}</span>`;
+    }).join('');
+    return `<section class="${cls}"${ov}>${isCenter ? '<div class="q-red-mark"></div>' : ''}<div class="q-inner">${inner}</div></section>`;
+  }
+
+  if (b.type === 'cinema') {
+    const img = getImgUrlSync(b.image);
+    const cls = v === 'top-copy' ? 'cinema-top' : 'cinema-bottom';
+    return `<section class="cinema-cut ${cls}"${ov}>${img ? `<img src="${img}"/>` : ''}${v === 'pure' ? '' : `<div class="cinema-copy">${b.zh ? `<div class="cinema-zh">${esc(b.zh)}</div>` : ''}${b.en ? `<div class="cinema-en">${esc(b.en)}</div>` : ''}</div>`}</section>`;
+  }
+
+  if (b.type === 'colophon') {
+    const img = getImgUrlSync(b.image);
+    if (v === 'clean' || !img) {
+      return `<footer class="colophon-clean"${ov}><span class="cb">${brand}</span>${b.sub ? `<span class="cs">${esc(b.sub)}</span>` : ''}</footer>`;
+    }
+    return `<footer class="colophon-ink"${ov}><img src="${img}"/><div class="colophon-ink-inner"><div class="colophon-brand">${brand}</div><div class="colophon-line"></div>${b.sub ? `<div class="colophon-sub">${esc(b.sub)}</div>` : ''}</div></footer>`;
+  }
+  return '';
+}
+
+function renderCanvas() {
+  const page = document.getElementById('canvasPage');
+  if (!state.doc) { page.innerHTML = ''; return; }
+  const st = getStyleObj();
+  const f = { ...st.defaults, ...(state.doc.fonts || {}) };
+  page.style.setProperty('--bg', st.bg);
+  page.style.setProperty('--ink', st.ink);
+  page.style.setProperty('--ink-body', st.inkBody);
+  page.style.setProperty('--muted', st.muted);
+  page.style.setProperty('--accent', st.accent);
+  page.style.setProperty('--rule', st.rule);
+  page.style.setProperty('--f-title', `"${f.titleFont}","Songti SC",serif`);
+  page.style.setProperty('--f-sub', `"${f.subtitleFont}","Songti SC",serif`);
+  page.style.setProperty('--f-body', `"${f.bodyFont}","PingFang SC",sans-serif`);
+  page.style.setProperty('--f-en-serif', `"${f.enSerifFont}","Cormorant Garamond",serif`);
+  page.style.setProperty('--f-en-script', `"${f.enScriptFont}","La Belle Aurore",cursive`);
+  page.style.setProperty('--f-en-sans', `"${f.enSansFont}","Jost",sans-serif`);
+  page.style.setProperty('--f-quote', `"${f.quoteFont}","Songti SC",serif`);
+  page.style.backgroundImage = `url("${textureUri(st.texture, st.bg)}")`;
+
+  page.innerHTML = state.doc.blocks.map((b, idx) => {
+    const meta = BLOCK_META[b.type] || { label: b.type, variants: [] };
+    const sel = b.id === state.selectedBlockId ? ' selected' : '';
+    return `<div class="blk-wrap${sel}" data-bid="${b.id}">
+      <div class="blk-bar">
+        <span class="blk-tag">${meta.label}</span>
+        <button data-act="cycle" title="切换此积木版式">换版式</button>
+        <button data-act="dice" title="单块随机版式与字体">🎲</button>
+        <button data-act="edit" title="编辑文字/字体/配图">编辑</button>
+        ${idx > 0 ? '<button data-act="up" title="上移">↑</button>' : ''}
+        ${idx < state.doc.blocks.length - 1 ? '<button data-act="down" title="下移">↓</button>' : ''}
+        <button data-act="del" title="删除积木">×</button>
+      </div>
+      ${renderBlockHtml(b)}
+    </div>`;
+  }).join('');
+
+  page.querySelectorAll('.blk-wrap').forEach((wrap) => {
+    const bid = wrap.dataset.bid;
+    wrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (btn) {
+        e.stopPropagation();
+        handleBlockAction(bid, btn.dataset.act);
+        return;
+      }
+      state.selectedBlockId = bid;
+      state.drawerMode = 'block';
+      renderAll();
+    });
+  });
+
+  // 窄侧栏自动适配缩放
+  const wrapEl = document.getElementById('stageWrap');
+  const shell = document.getElementById('phoneShell');
+  const avail = wrapEl.clientWidth - 20;
+  if (avail > 200 && avail < 360) {
+    const sc = avail / 360;
+    shell.style.transform = `scale(${sc})`;
+  } else {
+    shell.style.transform = '';
+  }
+}
+
+function handleBlockAction(bid, act) {
+  const idx = state.doc.blocks.findIndex((b) => b.id === bid);
+  if (idx < 0) return;
+  const blk = state.doc.blocks[idx];
+
+  if (act === 'cycle') {
+    const vars = (BLOCK_META[blk.type]?.variants || []).map((x) => x[0]);
+    if (!vars.length) return;
+    const next = vars[(vars.indexOf(blk.variant) + 1) % vars.length];
+    mutateDoc((d) => { d.blocks[idx].variant = next; });
+    toast(`已切换版式：${BLOCK_META[blk.type].variants.find((x) => x[0] === next)?.[1] || next}`);
+  } else if (act === 'dice') {
+    const vars = (BLOCK_META[blk.type]?.variants || []).map((x) => x[0]);
+    const titleFonts = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.custom)).map((f) => f.family);
+    const enFonts = state.fonts.filter((f) => !f.hiddenInPicker && f.role === 'en-serif').map((f) => f.family);
+    const bodyFonts = state.fonts.filter((f) => f.role === 'body').map((f) => f.family);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    mutateDoc((d) => {
+      const target = d.blocks[idx];
+      if (vars.length > 1) target.variant = pick(vars);
+      target.fontOverride = {
+        ...(target.fontOverride || {}),
+        title: pick(titleFonts),
+        sub: pick(titleFonts),
+        enSerif: pick(enFonts),
+        body: pick(bodyFonts),
+      };
+    });
+    toast('单块积木已随机抽卡');
+  } else if (act === 'edit') {
+    state.selectedBlockId = bid;
+    state.drawerMode = 'block';
+    renderAll();
+  } else if (act === 'up' && idx > 0) {
+    mutateDoc((d) => { [d.blocks[idx - 1], d.blocks[idx]] = [d.blocks[idx], d.blocks[idx - 1]]; });
+  } else if (act === 'down' && idx < state.doc.blocks.length - 1) {
+    mutateDoc((d) => { [d.blocks[idx + 1], d.blocks[idx]] = [d.blocks[idx], d.blocks[idx + 1]]; });
+  } else if (act === 'del') {
+    mutateDoc((d) => { d.blocks.splice(idx, 1); });
+    if (state.selectedBlockId === bid) { state.selectedBlockId = null; state.drawerMode = ''; }
+    renderAll();
+  }
+}
+
+function renderTopControls() {
+  // 文档下拉
+  const docSel = document.getElementById('docSelect');
+  docSel.innerHTML = state.docs.map((d) => `<option value="${esc(d.id)}"${d.id === state.doc?.id ? ' selected' : ''}>${esc(d.title)}</option>`).join('');
+
+  // 风格胶囊
+  const pills = document.getElementById('stylePills');
+  pills.innerHTML = state.styles.map((s) => `
+    <button class="pill${s.id === state.doc?.style ? ' active' : ''}" data-sid="${s.id}">
+      <span class="swatch" style="background:${s.bg};"></span>${esc(s.name)}
+    </button>`).join('');
+  pills.querySelectorAll('.pill').forEach((p) => {
+    p.onclick = () => {
+      const target = state.styles.find((s) => s.id === p.dataset.sid);
+      if (!target) return;
+      mutateDoc((d) => {
+        d.style = target.id;
+        d.fonts = { ...target.defaults };
+        // 切换整套预设时同步清理单块字体覆盖，并让首尾/正文顺应预设气质
+        d.blocks.forEach((b) => {
+          delete b.fontOverride;
+          if (b.type === 'hero') b.variant = target.id === 'cold-math' ? 'rail' : target.id === 'cotton-ink' ? 'overlap' : 'cinema';
+          if (b.type === 'quote') b.variant = target.id === 'cold-math' ? 'center-red' : 'italic-right';
+          if (b.type === 'colophon') b.variant = target.id === 'linen-eastern' || target.id === 'night-ink' ? 'ink-mountain' : 'clean';
+        });
+      });
+      toast(`已一键套用「${target.name}」`);
+    };
+  });
+
+  // 全局 3 个高频字体下拉
+  const curFonts = { ...(getStyleObj()?.defaults || {}), ...(state.doc?.fonts || {}) };
+  const fillSel = (id, roleFilter, currentVal, prefix) => {
+    const el = document.getElementById(id);
+    const list = state.fonts.filter((f) => !f.hiddenInPicker && roleFilter(f));
+    el.innerHTML = list.map((f) => `<option value="${esc(f.family)}"${f.family === currentVal ? ' selected' : ''}>${prefix}${esc(f.label)}</option>`).join('');
+  };
+  fillSel('selTitleFont', (f) => f.role === 'title' || f.custom, curFonts.titleFont, '标 · ');
+  fillSel('selEnFont', (f) => f.role === 'en-serif' || f.custom, curFonts.enSerifFont, '英 · ');
+  fillSel('selBodyFont', (f) => f.role === 'body' || f.custom, curFonts.bodyFont, '文 · ');
+
+  // 底部新增积木条
+  const addStrip = document.getElementById('addStrip');
+  addStrip.innerHTML = Object.entries(BLOCK_META).map(([type, m]) => `<button class="btn xs" data-add="${type}">+ ${m.label}</button>`).join('');
+  addStrip.querySelectorAll('button[data-add]').forEach((btn) => {
+    btn.onclick = () => addNewBlock(btn.dataset.add);
+  });
+}
+
+function addNewBlock(type) {
+  const id = `b-${Date.now().toString(36)}`;
+  const sampleImg = state.imagePool[0]?.path || '';
+  const tpl = {
+    hero: { id, type: 'hero', variant: 'cinema', image: sampleImg, titleLines: ['文章主标题', '第二行副题'], enLines: ['SUBTITLE IN CLASSICAL SERIF'], footZh: '先有预判　再见世界', footEn: 'WANTUKNOW' },
+    ink: { id, type: 'ink', variant: 'right-branch', image: sampleImg, vertText: '四字意象', scriptA: 'Quiet reflection', midLines: ['第一句', '第二句'], scriptB: 'Notes on paper', focalChar: '悟', focalEn: 'insight' },
+    chapter: { id, type: 'chapter', variant: 'split', zh: '章节意象', en: 'CHAPTER SUBTITLE' },
+    prose: { id, type: 'prose', variant: 'narrow-left', paragraphs: ['点击这里直接输入或粘贴新的正文段落。引擎会自动执行中西文留白、防行首中圆点与段尾防孤字。'] },
+    quote: { id, type: 'quote', variant: 'italic-right', lines: ['在这里写一句最有穿透力的金句'], highlight: '金句' },
+    cinema: { id, type: 'cinema', variant: 'bottom-copy', image: sampleImg, zh: '转场短句', en: 'TRANSITION LINE' },
+    colophon: { id, type: 'colophon', variant: 'clean', sub: 'WantUKnow' },
+  }[type];
+  if (!tpl) return;
+  mutateDoc((d) => { d.blocks.push(tpl); });
+  state.selectedBlockId = id;
+  state.drawerMode = 'block';
+  renderAll();
+}
+
+function renderDrawer() {
+  const drawer = document.getElementById('drawer');
+  const titleEl = document.getElementById('drawerTitle');
+  const bodyEl = document.getElementById('drawerBody');
+
+  if (!state.drawerMode) {
+    drawer.classList.add('hidden');
+    return;
+  }
+  drawer.classList.remove('hidden');
+
+  if (state.drawerMode === 'fonts') {
+    titleEl.textContent = '🔤 本地字体库（拖入即生效）';
+    const roleNames = { title: '中文标题/点缀', 'en-serif': '英文衬线', 'en-script': '英文手写', 'en-sans': '英文无衬线', body: '正文' };
+    bodyEl.innerHTML = `
+      <div class="drop-box" id="fontDrop">
+        <strong>拖入 .ttf / .otf / .woff2 字体文件</strong><br>
+        <span style="font-size:10.5px;">或点击选择，自动存进本地插件并加入随机池</span>
+        <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" hidden />
+      </div>
+      <div class="field">
+        <label>新拖入字体的默认用途</label>
+        <select id="newFontRole">
+          <option value="title">中文标题 / 小标题 / 点缀字</option>
+          <option value="en-serif">英文古典衬线</option>
+          <option value="en-script">英文手写草书</option>
+          <option value="body">中文正文</option>
+        </select>
+      </div>
+      ${state.fonts.filter((f) => !f.hiddenInPicker).map((f) => `
+        <div class="font-item">
+          <div>
+            <div class="font-item-name" style="font-family:'${esc(f.family)}',sans-serif;">${esc(f.label)}</div>
+            <div class="font-item-sub">${roleNames[f.role] || f.role} · ${f.custom ? '自定义安装' : f.system ? '系统字体' : '内置字库'}</div>
+          </div>
+          ${f.custom ? `<button class="btn xs" data-delfont="${esc(f.id)}">删除</button>` : ''}
+        </div>
+      `).join('')}
+    `;
+    const drop = document.getElementById('fontDrop');
+    const inp = document.getElementById('fontFileInput');
+    const handleFile = async (file) => {
+      if (!file) return;
+      const role = document.getElementById('newFontRole').value;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          toast(`正在安装字体 ${file.name}...`);
+          const res = await callTool('upload_font', { fileName: file.name, base64: reader.result, role });
+          state.fonts = res.fonts;
+          await loadAllNeededFonts();
+          renderAll();
+          toast(`字体「${file.name}」已安装并加入积木库！`);
+        } catch (e) { toast(`安装失败：${e.message}`); }
+      };
+      reader.readAsDataURL(file);
+    };
+    drop.onclick = () => inp.click();
+    inp.onchange = (e) => handleFile(e.target.files[0]);
+    drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); };
+    bodyEl.querySelectorAll('button[data-delfont]').forEach((b) => {
+      b.onclick = async () => {
+        const res = await callTool('delete_font', { fontId: b.dataset.delfont });
+        state.fonts = res.fonts;
+        renderAll();
+        toast('已移除自定义字体');
+      };
+    });
+    return;
+  }
+
+  // Block editor drawer
+  const blk = state.doc?.blocks.find((b) => b.id === state.selectedBlockId);
+  if (!blk) { state.drawerMode = ''; drawer.classList.add('hidden'); return; }
+  const meta = BLOCK_META[blk.type] || { label: blk.type, variants: [] };
+  titleEl.textContent = `编辑积木 · ${meta.label}`;
+
+  const curTitleF = blk.fontOverride?.title || state.doc.fonts?.titleFont || getStyleObj()?.defaults?.titleFont;
+  let zhuanWarnHtml = '';
+  if (curTitleF === 'Baiwuchang Zhuanbian') {
+    const checkStr = [ ...(blk.titleLines || []), blk.vertText, blk.focalChar, blk.zh ].filter(Boolean).join('');
+    const miss = checkZhuanMissing(checkStr);
+    if (miss.length) {
+      zhuanWarnHtml = `<div class="warn-box">⚠️ 白无常篆变缺字提醒：「${esc(miss.join('、'))}」不在 5,000 字表中，建议改用可可体/宋体或替换近义词。</div>`;
+    }
+  }
+
+  const fontOpts = (filter, val) =>
+    `<option value="">跟随全局预设</option>` +
+    state.fonts.filter((f) => !f.hiddenInPicker && filter(f)).map((f) => `<option value="${esc(f.family)}"${val === f.family ? ' selected' : ''}>${esc(f.label)}</option>`).join('');
+
+  let fieldsHtml = `
+    ${zhuanWarnHtml}
+    <div class="field">
+      <label>版式变体</label>
+      <select id="edVariant">${meta.variants.map(([k, n]) => `<option value="${k}"${blk.variant === k ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    </div>
+  `;
+
+  if (['hero', 'ink', 'cinema'].includes(blk.type)) {
+    fieldsHtml += `<div class="field"><label>单块主标题字体</label><select id="edFontTitle">${fontOpts((f) => f.role === 'title' || f.custom, blk.fontOverride?.title)}</select></div>`;
+  }
+  if (['chapter', 'ink'].includes(blk.type)) {
+    fieldsHtml += `<div class="field"><label>单块小标题字体</label><select id="edFontSub">${fontOpts((f) => f.role === 'title' || f.custom, blk.fontOverride?.sub)}</select></div>`;
+  }
+  if (['hero', 'chapter', 'cinema'].includes(blk.type)) {
+    fieldsHtml += `<div class="field"><label>单块英文字体</label><select id="edFontEn">${fontOpts((f) => f.role === 'en-serif' || f.custom, blk.fontOverride?.enSerif)}</select></div>`;
+  }
+  if (blk.type === 'prose') {
+    fieldsHtml += `<div class="field"><label>单块正文字体</label><select id="edFontBody">${fontOpts((f) => f.role === 'body' || f.custom, blk.fontOverride?.body)}</select></div>`;
+    fieldsHtml += `<div class="field"><label>正文内容（空一行分段）</label><textarea id="edParas" style="min-height:160px;">${esc((blk.paragraphs || []).join('\n\n'))}</textarea></div>`;
+  }
+  if (blk.type === 'hero') {
+    fieldsHtml += `<div class="field"><label>中文主标题（每行一句）</label><textarea id="edTitleLines">${esc((blk.titleLines || []).join('\n'))}</textarea></div>`;
+    fieldsHtml += `<div class="field"><label>英文紧咬副标（每行一句）</label><textarea id="edEnLines">${esc((blk.enLines || []).join('\n'))}</textarea></div>`;
+    fieldsHtml += `<div class="field"><label>底部导语（中 / 英）</label><input type="text" id="edFootZh" value="${esc(blk.footZh || '')}" placeholder="中文导语"/><input type="text" id="edFootEn" value="${esc(blk.footEn || '')}" placeholder="ENGLISH LINE" style="margin-top:4px;"/></div>`;
+  }
+  if (blk.type === 'ink') {
+    fieldsHtml += `<div class="field"><label>竖排短词</label><input type="text" id="edVert" value="${esc(blk.vertText || '')}"/></div>`;
+    fieldsHtml += `<div class="field"><label>手写英文（上）</label><input type="text" id="edScriptA" value="${esc(blk.scriptA || '')}"/></div>`;
+    fieldsHtml += `<div class="field"><label>中段短句（每行一句）</label><textarea id="edMidLines">${esc((blk.midLines || []).join('\n'))}</textarea></div>`;
+    fieldsHtml += `<div class="field"><label>手写英文（下）</label><input type="text" id="edScriptB" value="${esc(blk.scriptB || '')}"/></div>`;
+    fieldsHtml += `<div class="field"><label>朱砂点题单字 & 英文</label><div class="row"><input type="text" id="edFocal" value="${esc(blk.focalChar || '')}" style="width:70px;"/><input type="text" id="edFocalEn" value="${esc(blk.focalEn || '')}" style="flex:1;"/></div></div>`;
+  }
+  if (blk.type === 'chapter' || blk.type === 'cinema') {
+    fieldsHtml += `<div class="field"><label>中文标题</label><input type="text" id="edZh" value="${esc(blk.zh || '')}"/></div>`;
+    fieldsHtml += `<div class="field"><label>英文副标</label><input type="text" id="edEn" value="${esc(blk.en || '')}"/></div>`;
+  }
+  if (blk.type === 'quote') {
+    fieldsHtml += `<div class="field"><label>单块金句字体</label><select id="edFontQuote">${fontOpts((f) => f.role === 'title' || f.role === 'body' || f.custom, blk.fontOverride?.quote)}</select></div>`;
+    fieldsHtml += `<div class="field"><label>金句分行</label><textarea id="edQLines">${esc((blk.lines || []).join('\n'))}</textarea></div>`;
+    fieldsHtml += `<div class="field"><label>朱砂高亮词（留空则不高亮）</label><input type="text" id="edQhl" value="${esc(blk.highlight || '')}"/></div>`;
+  }
+  if (blk.type === 'colophon') {
+    fieldsHtml += `<div class="field"><label>落款副句</label><input type="text" id="edSub" value="${esc(blk.sub || '')}"/></div>`;
+  }
+
+  // 支持配图的积木：直连 Pinterest 已下原图库 + 拖放本地新图
+  if (['hero', 'ink', 'cinema', 'colophon'].includes(blk.type)) {
+    fieldsHtml += `
+      <div class="field">
+        <label>更换配图（拖入本地图片，或点选下方 Pinterest 已下载原图）</label>
+        <div class="drop-box" id="imgDrop">拖入或点击上传新图片<input type="file" id="imgFileInput" accept="image/*" hidden/></div>
+        <div class="img-grid" id="imgPoolGrid" style="margin-top:6px;">
+          ${state.imagePool.slice(0, 12).map((it) => {
+            const url = getImgUrlSync(it.path);
+            return `<div class="img-thumb${blk.image === it.path ? ' active' : ''}" data-imgp="${esc(it.path)}" title="${esc(it.title)}">${url ? `<img src="${url}"/>` : ''}</div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  bodyEl.innerHTML = fieldsHtml;
+
+  const bindVal = (id, fn, ev = 'input') => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, () => mutateDoc(() => fn(el.value)));
+  };
+  bindVal('edVariant', (v) => { blk.variant = v; }, 'change');
+  bindVal('edFontTitle', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), title: v || undefined }; }, 'change');
+  bindVal('edFontSub', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), sub: v || undefined }; }, 'change');
+  bindVal('edFontEn', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), enSerif: v || undefined }; }, 'change');
+  bindVal('edFontBody', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), body: v || undefined }; }, 'change');
+  bindVal('edFontQuote', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), quote: v || undefined }; }, 'change');
+  bindVal('edParas', (v) => { blk.paragraphs = v.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); });
+  bindVal('edTitleLines', (v) => { blk.titleLines = v.split('\n').map((s) => s.trim()).filter(Boolean); });
+  bindVal('edEnLines', (v) => { blk.enLines = v.split('\n').map((s) => s.trim()).filter(Boolean); });
+  bindVal('edFootZh', (v) => { blk.footZh = v; });
+  bindVal('edFootEn', (v) => { blk.footEn = v; });
+  bindVal('edVert', (v) => { blk.vertText = v; });
+  bindVal('edScriptA', (v) => { blk.scriptA = v; });
+  bindVal('edMidLines', (v) => { blk.midLines = v.split('\n').map((s) => s.trim()).filter(Boolean); });
+  bindVal('edScriptB', (v) => { blk.scriptB = v; });
+  bindVal('edFocal', (v) => { blk.focalChar = v; });
+  bindVal('edFocalEn', (v) => { blk.focalEn = v; });
+  bindVal('edZh', (v) => { blk.zh = v; });
+  bindVal('edEn', (v) => { blk.en = v; });
+  bindVal('edQLines', (v) => { blk.lines = v.split('\n').map((s) => s.trim()).filter(Boolean); });
+  bindVal('edQhl', (v) => { blk.highlight = v; });
+  bindVal('edSub', (v) => { blk.sub = v; });
+
+  const imgDrop = document.getElementById('imgDrop');
+  const imgInp = document.getElementById('imgFileInput');
+  if (imgDrop && imgInp) {
+    const upImg = (file) => {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const res = await callTool('upload_image', { fileName: file.name, base64: r.result });
+          state.imageCache.set(res.path, res.dataUrl);
+          state.imagePool = res.imagePool || state.imagePool;
+          mutateDoc(() => { blk.image = res.path; });
+          toast('配图已替换');
+        } catch (e) { toast(`换图失败：${e.message}`); }
+      };
+      r.readAsDataURL(file);
+    };
+    imgDrop.onclick = () => imgInp.click();
+    imgInp.onchange = (e) => upImg(e.target.files[0]);
+    imgDrop.ondragover = (e) => { e.preventDefault(); imgDrop.classList.add('over'); };
+    imgDrop.ondragleave = () => imgDrop.classList.remove('over');
+    imgDrop.ondrop = (e) => { e.preventDefault(); imgDrop.classList.remove('over'); upImg(e.dataTransfer.files[0]); };
+    document.querySelectorAll('#imgPoolGrid .img-thumb').forEach((el) => {
+      el.onclick = () => { mutateDoc(() => { blk.image = el.dataset.imgp; }); toast('已替换为选中原图'); };
+    });
+  }
+}
+
+function renderAll() {
+  renderTopControls();
+  renderCanvas();
+  renderDrawer();
+}
+
+// 顶栏事件绑定
+document.getElementById('docSelect').onchange = async (e) => {
+  const res = await callTool('load_doc', { docId: e.target.value });
+  state.doc = res.doc;
+  state.selectedBlockId = null;
+  state.drawerMode = '';
+  state.undoStack = [];
+  document.getElementById('btnUndo').disabled = true;
+  renderAll();
+};
+
+document.getElementById('selTitleFont').onchange = (e) => {
+  mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), titleFont: e.target.value, subtitleFont: e.target.value }; });
+};
+document.getElementById('selEnFont').onchange = (e) => {
+  mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), enSerifFont: e.target.value }; });
+};
+document.getElementById('selBodyFont').onchange = (e) => {
+  mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), bodyFont: e.target.value }; });
+};
+
+document.getElementById('btnRandom').onclick = () => {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const st = pick(state.styles);
+  const titlePool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.custom)).map((f) => f.family);
+  const enPool = state.fonts.filter((f) => !f.hiddenInPicker && f.role === 'en-serif').map((f) => f.family);
+  const bodyPool = state.fonts.filter((f) => f.role === 'body').map((f) => f.family);
+  const proseLayout = pick(['narrow-left', 'offset-left', 'standard']);
+  const quoteLayout = pick(['italic-right', 'center-red', 'left-tick']);
+  mutateDoc((d) => {
+    d.style = st.id;
+    d.fonts = {
+      ...st.defaults,
+      titleFont: pick(titlePool),
+      subtitleFont: pick(titlePool),
+      enSerifFont: pick(enPool),
+      bodyFont: pick(bodyPool),
+    };
+    d.blocks.forEach((b) => {
+      delete b.fontOverride;
+      if (b.type === 'hero') b.variant = pick(['cinema', 'rail', 'overlap']);
+      if (b.type === 'prose') b.variant = proseLayout;
+      if (b.type === 'quote') b.variant = quoteLayout;
+    });
+  });
+  toast(`🎲 随机灵感：${st.name} · ${state.doc.fonts.titleFont}`);
+};
+
+document.getElementById('btnUndo').onclick = () => {
+  if (!state.undoStack.length) return;
+  state.doc = JSON.parse(state.undoStack.pop());
+  document.getElementById('btnUndo').disabled = state.undoStack.length === 0;
+  renderAll();
+  scheduleSave();
+  toast('已撤回上一步');
+};
+
+document.getElementById('btnFonts').onclick = () => {
+  state.drawerMode = state.drawerMode === 'fonts' ? '' : 'fonts';
+  renderDrawer();
+};
+
+document.getElementById('btnCloseDrawer').onclick = () => {
+  state.drawerMode = '';
+  renderDrawer();
+};
+
+document.getElementById('btnExport').onclick = async () => {
+  if (state.exporting || !state.doc) return;
+  state.exporting = true;
+  const btn = document.getElementById('btnExport');
+  btn.disabled = true;
+  btn.textContent = '导出中...';
+  try {
+    await callTool('save_doc', { doc: state.doc });
+    const res = await callTool('export_longform', { doc: state.doc, quality: 92 });
+    state.exportResult = res;
+    document.getElementById('exportInfo').textContent = `✅ 真 1080px 高清导出完成 · ${res.sliceCount} 张切片 (Q92)`;
+    document.getElementById('exportBar').classList.remove('hidden');
+    toast(`已导出 ${res.sliceCount} 张真 1080px 高清切片！`);
+  } catch (e) {
+    toast(`导出失败：${e.message}`);
+  } finally {
+    state.exporting = false;
+    btn.disabled = false;
+    btn.textContent = '导出 1080px';
+  }
+};
+
+document.getElementById('btnCopyWx').onclick = async () => {
+  const html = state.exportResult?.wechatHtml;
+  if (!html) return;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([''], { type: 'text/plain' }),
+    })]);
+    toast('已复制真 1080px 零白边长图文，去公众号正文按 ⌘V 粘贴！');
+    return;
+  } catch {}
+  const box = document.createElement('div');
+  box.contentEditable = 'true';
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+  box.innerHTML = html;
+  document.body.appendChild(box);
+  const r = document.createRange(); r.selectNodeContents(box);
+  const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  document.execCommand('copy'); s.removeAllRanges(); box.remove();
+  toast('已复制真 1080px 零白边长图文，去公众号正文按 ⌘V 粘贴！');
+};
+
+document.getElementById('btnOpenDir').onclick = () => {
+  if (state.exportResult?.outDir) callTool('open_folder', { path: state.exportResult.outDir }).catch(() => {});
+};
+document.getElementById('btnCloseExport').onclick = () => {
+  document.getElementById('exportBar').classList.add('hidden');
+};
+
+window.addEventListener('resize', () => renderCanvas());
+
+async function init() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const data = await callTool('get_state', { docId: params.get('doc') || '' });
+    state.docs = data.docs || [];
+    state.doc = data.activeDoc;
+    state.styles = data.styles || [];
+    state.fonts = data.fonts || [];
+    state.zhuanSet = new Set(data.zhuanCharset || '');
+    state.imagePool = data.imagePool || [];
+    renderAll();
+    await loadAllNeededFonts();
+    renderCanvas();
+  } catch (e) {
+    toast(`初始化失败：${e.message}`);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

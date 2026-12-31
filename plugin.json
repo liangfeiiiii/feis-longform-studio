@@ -1,0 +1,15 @@
+{
+  "name": "longform-studio",
+  "displayName": "长图文积木台",
+  "version": "1.0.0",
+  "description": "面向纯文章的人文杂志感公众号长图文积木台：AI 极简出积木清单，右侧栏零 Token 实时换风格、单块换版式与字体、随机灵感骰子、拖入本地新字体热插拔、一键真 1080px 无损切图贴进公众号。",
+  "author": {
+    "name": "FS Design"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开长图文积木台，看看当前文章排版",
+    "用长图文积木台把这篇文章做成亚麻东方志风格",
+    "帮我在 Pinterest 搜配图并导入长图文积木台"
+  ]
+}

@@ -1,0 +1,24 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python / Node
+__pycache__/
+*.pyc
+node_modules/
+.env*
+
+# 严格隔离非开源本地字体与用户拖入的自定义字体（绝不提交至公开仓库）
+fonts/local/*
+!fonts/local/.gitkeep
+fonts/custom/*
+!fonts/custom/.gitkeep
+
+# 运行数据与临时导出成品
+dist/
+out/
+tmp/
+*.log
