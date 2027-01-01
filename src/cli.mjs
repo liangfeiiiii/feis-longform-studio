@@ -1,5 +1,17 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { dispatchTool } from './core.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PLUGIN_ROOT = path.resolve(HERE, '..');
+
+function inferCallerWorkspace() {
+  const cwd = path.resolve(process.cwd());
+  const rel = path.relative(PLUGIN_ROOT, cwd);
+  const insidePlugin = rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  return insidePlugin ? '' : cwd;
+}
 
 async function readStdin() {
   let buf = '';
@@ -37,6 +49,14 @@ async function main() {
       if (raw) args = JSON.parse(raw);
     } else if (argsRaw !== null) {
       args = JSON.parse(argsRaw);
+    }
+    const callerWorkspace = inferCallerWorkspace();
+    if (callerWorkspace) {
+      if (toolName === 'save_doc' && args.doc && !args.doc.outputRoot && !args.doc.workspaceDir && !args.outputRoot) {
+        args.doc.outputRoot = callerWorkspace;
+      } else if (toolName === 'export_longform' && !args.outDir && !args.outputRoot) {
+        args.outputRoot = callerWorkspace;
+      }
     }
     const data = await dispatchTool(toolName, args);
     console.log(JSON.stringify({ ok: true, data }));

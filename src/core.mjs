@@ -294,8 +294,22 @@ export async function dispatchTool(name, args = {}) {
       const doc = args.doc;
       if (!doc || !Array.isArray(doc.blocks)) throw new Error('无效的积木文档结构');
       const id = safeId(doc.id || doc.title || `doc-${Date.now()}`);
-      const next = { ...doc, id, updatedAt: new Date().toISOString() };
-      await fs.writeFile(path.join(DOCS_DIR, `${id}.json`), JSON.stringify(next, null, 2), 'utf8');
+      const fp = path.join(DOCS_DIR, `${id}.json`);
+      let prevOutputRoot = '';
+      if (existsSync(fp)) {
+        try {
+          const prev = JSON.parse(await fs.readFile(fp, 'utf8'));
+          prevOutputRoot = prev.outputRoot || prev.workspaceDir || '';
+        } catch {}
+      }
+      const outputRoot = doc.outputRoot || doc.workspaceDir || args.outputRoot || prevOutputRoot || '';
+      const next = {
+        ...doc,
+        id,
+        ...(outputRoot ? { outputRoot } : {}),
+        updatedAt: new Date().toISOString(),
+      };
+      await fs.writeFile(fp, JSON.stringify(next, null, 2), 'utf8');
       const meta = await readMeta();
       meta.activeDocId = id;
       await writeMeta(meta);
@@ -389,11 +403,27 @@ export async function dispatchTool(name, args = {}) {
 
     case 'export_longform': {
       const doc = args.doc || (await readDoc(args.docId));
+      let savedOutputRoot = '';
+      if (doc?.id) {
+        const fp = path.join(DOCS_DIR, `${safeId(doc.id)}.json`);
+        if (existsSync(fp)) {
+          try {
+            const saved = JSON.parse(await fs.readFile(fp, 'utf8'));
+            savedOutputRoot = saved.outputRoot || saved.workspaceDir || '';
+          } catch {}
+        }
+      }
       const fonts = (await listAllFonts()).filter((f) => f.path);
       const htmlStr = buildExportHtml(doc, fonts);
       const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const safeTitle = String(doc.title || 'Longform').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 50) || 'Longform';
-      const defaultRoot = process.env.LONGFORM_OUTPUT_ROOT || path.join(os.homedir(), 'Downloads', 'Longform-Studio');
+      const defaultRoot =
+        args.outputRoot ||
+        doc.outputRoot ||
+        doc.workspaceDir ||
+        savedOutputRoot ||
+        process.env.LONGFORM_OUTPUT_ROOT ||
+        path.join(os.homedir(), 'Downloads', 'Longform-Studio');
       const outDir = args.outDir
         ? path.resolve(args.outDir)
         : path.join(defaultRoot, `${dateTag}-${safeTitle}`);
