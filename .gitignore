@@ -11,9 +11,7 @@ __pycache__/
 node_modules/
 .env*
 
-# 严格隔离非开源本地字体与用户拖入的自定义字体（绝不提交至公开仓库）
-fonts/local/*
-!fonts/local/.gitkeep
+# 隔离用户拖入的自定义字体（白无常可商用内置字体位于 fonts/local/，随仓库分发）
 fonts/custom/*
 !fonts/custom/.gitkeep
 
