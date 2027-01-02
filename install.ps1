@@ -59,9 +59,8 @@ Write-Host "检测到 Python: $PyCmd" -ForegroundColor Green
 
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "fonts\local") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "fonts\custom") | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "assets") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "assets\pool") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "src") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "sidecars") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $PluginDest "skills") | Out-Null
@@ -73,8 +72,8 @@ Copy-Item -Force -Recurse (Join-Path $RepoRoot "sidecars\panel") (Join-Path $Plu
 Copy-Item -Force -Recurse (Join-Path $RepoRoot "src\*") (Join-Path $PluginDest "src")
 Copy-Item -Force -Recurse (Join-Path $RepoRoot "skills\longform-studio") (Join-Path $PluginDest "skills")
 
-# 仅同步开源英文字体，严格保护用户已安装的本地与自定义字体
-Get-ChildItem (Join-Path $RepoRoot "fonts\*.ttf") | ForEach-Object {
+# 同步全部内置字体（含白无常可商用中文字体、字表与开源英文字体），保留用户自定义字体
+Get-ChildItem (Join-Path $RepoRoot "fonts\*.ttf"), (Join-Path $RepoRoot "fonts\*.txt") -ErrorAction SilentlyContinue | ForEach-Object {
     Copy-Item -Force $_.FullName (Join-Path $PluginDest "fonts")
 }
 Copy-Item -Force (Join-Path $RepoRoot "fonts\OFL-NOTICE.md") (Join-Path $PluginDest "fonts\OFL-NOTICE.md")

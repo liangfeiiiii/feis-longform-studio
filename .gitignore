@@ -11,9 +11,11 @@ __pycache__/
 node_modules/
 .env*
 
-# 隔离用户拖入的自定义字体（白无常可商用内置字体位于 fonts/local/，随仓库分发）
+# 隔离用户拖入的自定义字体与本地图池图片（内置可商用字体位于 fonts/，随仓库分发）
 fonts/custom/*
 !fonts/custom/.gitkeep
+assets/pool/*
+!assets/pool/.gitkeep
 
 # 运行数据与临时导出成品
 dist/

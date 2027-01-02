@@ -13,6 +13,7 @@ const PLUGIN_ROOT = path.resolve(HERE, '..');
 const FONTS_ROOT = path.join(PLUGIN_ROOT, 'fonts');
 const LOCAL_FONTS_DIR = path.join(FONTS_ROOT, 'local');
 const CUSTOM_FONTS_DIR = path.join(FONTS_ROOT, 'custom');
+const POOL_DIR = path.join(PLUGIN_ROOT, 'assets', 'pool');
 const DATA_DIR = path.join(os.homedir(), '.gemini', 'antigravity', 'plugin_data', 'longform-studio');
 const DOCS_DIR = path.join(DATA_DIR, 'docs');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
@@ -20,15 +21,15 @@ const META_PATH = path.join(DATA_DIR, 'meta.json');
 const PINTEREST_STATE = path.join(os.homedir(), '.gemini', 'antigravity', 'plugin_data', 'pinterest-board', 'state.json');
 
 const BUILTIN_FONTS = [
-  { id: 'zhuanbian', label: '白无常篆变（本地可选）', family: 'Baiwuchang Zhuanbian', role: 'title', file: 'local/BaiwuchangZhuanbian-Regular.ttf', weight: 400, charsetFile: 'local/BaiwuchangZhuanbian-charset.txt' },
-  { id: 'keke-reg', label: '白无常可可体 · 常规（本地可选）', family: 'BWCKKT', role: 'title', file: 'local/白无常可可体常规.ttf', weight: 400 },
-  { id: 'keke-light', label: '白无常可可体 · 细（本地可选）', family: 'BWCKKT Light', role: 'title', file: 'local/白无常可可体细.ttf', weight: 300 },
-  { id: 'keke-bold', label: '白无常可可体 · 粗（本地可选）', family: 'BWCKKT Bold', role: 'title', file: 'local/白无常可可体粗.ttf', weight: 700 },
-  { id: 'cormorant', label: 'Cormorant Garamond（高挑古典衬线）', family: 'Cormorant Garamond', role: 'en-serif', file: 'CormorantGaramond.ttf', weight: 400 },
+  { id: 'zhuanbian', label: '白无常篆变', family: 'Baiwuchang Zhuanbian', role: 'title', file: 'BaiwuchangZhuanbian-Regular.ttf', legacyFile: 'local/BaiwuchangZhuanbian-Regular.ttf', weight: 400, charsetFile: 'BaiwuchangZhuanbian-charset.txt' },
+  { id: 'keke-reg', label: '白无常可可体 常规', family: 'BWCKKT', role: 'title', file: '白无常可可体常规.ttf', legacyFile: 'local/白无常可可体常规.ttf', weight: 400 },
+  { id: 'keke-light', label: '白无常可可体 细', family: 'BWCKKT Light', role: 'title', file: '白无常可可体细.ttf', legacyFile: 'local/白无常可可体细.ttf', weight: 300 },
+  { id: 'keke-bold', label: '白无常可可体 粗', family: 'BWCKKT Bold', role: 'title', file: '白无常可可体粗.ttf', legacyFile: 'local/白无常可可体粗.ttf', weight: 700 },
+  { id: 'cormorant', label: 'Cormorant Garamond（古典衬线）', family: 'Cormorant Garamond', role: 'en-serif', file: 'CormorantGaramond.ttf', weight: 400 },
   { id: 'cormorant-it', label: 'Cormorant Garamond Italic', family: 'Cormorant Garamond', role: 'en-serif', file: 'CormorantGaramond-Italic.ttf', weight: 400, italic: true, hiddenInPicker: true },
-  { id: 'cinzel', label: 'Cinzel（罗马铭文全大写）', family: 'Cinzel', role: 'en-serif', file: 'Cinzel.ttf', weight: 400 },
-  { id: 'labelle', label: 'La Belle Aurore（单线钢笔手写）', family: 'La Belle Aurore', role: 'en-script', file: 'LaBelleAurore.ttf', weight: 400 },
-  { id: 'jost', label: 'Jost（几何人文无衬线）', family: 'Jost', role: 'en-sans', file: 'Jost.ttf', weight: 400 },
+  { id: 'cinzel', label: 'Cinzel（罗马铭文）', family: 'Cinzel', role: 'en-serif', file: 'Cinzel.ttf', weight: 400 },
+  { id: 'labelle', label: 'La Belle Aurore（钢笔手写）', family: 'La Belle Aurore', role: 'en-script', file: 'LaBelleAurore.ttf', weight: 400 },
+  { id: 'jost', label: 'Jost（几何无衬线）', family: 'Jost', role: 'en-sans', file: 'Jost.ttf', weight: 400 },
 ];
 
 const SYSTEM_FONTS = [
@@ -42,7 +43,7 @@ const SYSTEM_FONTS = [
 async function ensureDirs() {
   await fs.mkdir(DOCS_DIR, { recursive: true });
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
-  await fs.mkdir(LOCAL_FONTS_DIR, { recursive: true });
+  await fs.mkdir(POOL_DIR, { recursive: true });
   await fs.mkdir(CUSTOM_FONTS_DIR, { recursive: true });
 }
 
@@ -59,14 +60,24 @@ async function writeMeta(meta) {
   await fs.writeFile(META_PATH, JSON.stringify(meta, null, 2), 'utf8');
 }
 
+function resolveFontFile(f) {
+  const primary = path.join(FONTS_ROOT, f.file);
+  if (existsSync(primary)) return primary;
+  if (f.legacyFile) {
+    const legacy = path.join(FONTS_ROOT, f.legacyFile);
+    if (existsSync(legacy)) return legacy;
+  }
+  return '';
+}
+
 async function listAllFonts() {
   await ensureDirs();
   const meta = await readMeta();
   const list = [];
 
   for (const f of BUILTIN_FONTS) {
-    const abs = path.join(FONTS_ROOT, f.file);
-    if (existsSync(abs)) {
+    const abs = resolveFontFile(f);
+    if (abs) {
       list.push({
         ...f,
         path: abs,
@@ -103,42 +114,156 @@ async function listAllFonts() {
   return [...list, ...SYSTEM_FONTS];
 }
 
-async function getZhuanbianCharset() {
-  const p = path.join(LOCAL_FONTS_DIR, 'BaiwuchangZhuanbian-charset.txt');
+function extractTtfCharset(buf) {
   try {
-    return await fs.readFile(p, 'utf8');
+    const numTables = buf.readUInt16BE(4);
+    let cmapOffset = 0;
+    for (let i = 0; i < numTables; i++) {
+      const off = 12 + i * 16;
+      if (buf.toString('ascii', off, off + 4) === 'cmap') {
+        cmapOffset = buf.readUInt32BE(off + 8);
+        break;
+      }
+    }
+    if (!cmapOffset) return '';
+    const numSub = buf.readUInt16BE(cmapOffset + 2);
+    const chars = new Set();
+    for (let i = 0; i < numSub; i++) {
+      const subOff = cmapOffset + buf.readUInt32BE(cmapOffset + 4 + i * 8 + 4);
+      const fmt = buf.readUInt16BE(subOff);
+      if (fmt === 4) {
+        const segCount = buf.readUInt16BE(subOff + 6) / 2;
+        const endOff = subOff + 14;
+        const startOff = endOff + segCount * 2 + 2;
+        for (let s = 0; s < segCount; s++) {
+          const end = buf.readUInt16BE(endOff + s * 2);
+          const start = buf.readUInt16BE(startOff + s * 2);
+          if (start === 0xffff && end === 0xffff) break;
+          for (let cp = start; cp <= end; cp++) chars.add(String.fromCodePoint(cp));
+        }
+      } else if (fmt === 12) {
+        const nGroups = buf.readUInt32BE(subOff + 12);
+        for (let g = 0; g < nGroups; g++) {
+          const gOff = subOff + 16 + g * 12;
+          const start = buf.readUInt32BE(gOff);
+          const end = buf.readUInt32BE(gOff + 4);
+          for (let cp = start; cp <= end; cp++) chars.add(String.fromCodePoint(cp));
+        }
+      }
+    }
+    return Array.from(chars).join('');
   } catch {
     return '';
   }
 }
 
-async function getPinterestDownloads() {
-  const items = [];
-  // 1. 读取 pinterest-board 插件最近下载的高清原图
+async function getZhuanbianCharset() {
+  for (const p of [
+    path.join(FONTS_ROOT, 'BaiwuchangZhuanbian-charset.txt'),
+    path.join(LOCAL_FONTS_DIR, 'BaiwuchangZhuanbian-charset.txt'),
+  ]) {
+    if (existsSync(p)) {
+      try {
+        return await fs.readFile(p, 'utf8');
+      } catch {}
+    }
+  }
+  const ttf = resolveFontFile(BUILTIN_FONTS[0]);
+  if (ttf) {
+    try {
+      const buf = await fs.readFile(ttf);
+      return extractTtfCharset(buf);
+    } catch {}
+  }
+  return '';
+}
+
+function isInsideDir(dir, targetPath) {
+  const rel = path.relative(path.resolve(dir), path.resolve(targetPath));
+  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+async function archiveImageToPool(srcPath) {
+  const p = String(srcPath || '').trim();
+  if (!p || p.startsWith('data:') || p.startsWith('http://') || p.startsWith('https://') || p.startsWith('file://')) {
+    return p;
+  }
+  if (!existsSync(p)) return p;
+  if (isInsideDir(POOL_DIR, p)) return p;
   try {
-    const raw = JSON.parse(await fs.readFile(PINTEREST_STATE, 'utf8'));
-    for (const d of raw.downloads || []) {
-      if (d.localPath && existsSync(d.localPath)) {
-        items.push({ path: d.localPath, title: d.title || path.basename(d.localPath), source: 'pinterest' });
-      }
+    await fs.mkdir(POOL_DIR, { recursive: true });
+    const base = path.basename(p).replace(/[\\/:*?"<>|]/g, '_');
+    const dest = path.join(POOL_DIR, base);
+    if (existsSync(dest)) {
+      const [s1, s2] = await Promise.all([fs.stat(p), fs.stat(dest)]);
+      if (s1.size === s2.size) return dest;
+      const ext = path.extname(base);
+      const stem = path.basename(base, ext);
+      const alt = path.join(POOL_DIR, `${stem}-${s1.size}${ext}`);
+      if (!existsSync(alt)) await fs.copyFile(p, alt);
+      return alt;
+    }
+    await fs.copyFile(p, dest);
+    return dest;
+  } catch {
+    return p;
+  }
+}
+
+async function getImagePool() {
+  const items = [];
+  const seenNames = new Set();
+  const seenPaths = new Set();
+
+  // 1. 优先读取插件内置持久化图池（assets/pool），按最近修改时间排序
+  try {
+    const poolFiles = await fs.readdir(POOL_DIR);
+    const stats = [];
+    for (const f of poolFiles) {
+      if (!/\.(png|jpe?g|webp)$/i.test(f)) continue;
+      const full = path.join(POOL_DIR, f);
+      try {
+        const st = await fs.stat(full);
+        stats.push({ path: full, name: f, mtime: st.mtimeMs });
+      } catch {}
+    }
+    stats.sort((a, b) => b.mtime - a.mtime);
+    for (const s of stats) {
+      seenPaths.add(path.resolve(s.path).toLowerCase());
+      seenNames.add(s.name.toLowerCase());
+      items.push({ path: s.path, title: s.name, source: 'pool' });
     }
   } catch {}
-  // 2. 补充用户上传的本地素材
+
+  // 2. 兼容读取历史上传目录
   try {
     const up = await fs.readdir(UPLOADS_DIR);
     for (const f of up) {
-      if (/\.(png|jpe?g|webp)$/i.test(f)) {
-        items.push({ path: path.join(UPLOADS_DIR, f), title: f, source: 'upload' });
-      }
+      if (!/\.(png|jpe?g|webp)$/i.test(f)) continue;
+      const full = path.join(UPLOADS_DIR, f);
+      const key = path.resolve(full).toLowerCase();
+      if (seenPaths.has(key) || seenNames.has(f.toLowerCase())) continue;
+      seenPaths.add(key);
+      seenNames.add(f.toLowerCase());
+      items.push({ path: full, title: f, source: 'upload' });
     }
   } catch {}
-  // 3. 去重
-  const seen = new Set();
-  return items.filter((it) => {
-    if (seen.has(it.path)) return false;
-    seen.add(it.path);
-    return true;
-  }).slice(0, 48);
+
+  // 3. 补充 pinterest-board 最近下载的原图（点选后保存时自动归档进插件图池）
+  try {
+    const raw = JSON.parse(await fs.readFile(PINTEREST_STATE, 'utf8'));
+    for (const d of raw.downloads || []) {
+      if (!d.localPath || !existsSync(d.localPath)) continue;
+      const base = path.basename(d.localPath).toLowerCase();
+      const key = path.resolve(d.localPath).toLowerCase();
+      if (seenPaths.has(key) || seenNames.has(base)) continue;
+      seenPaths.add(key);
+      seenNames.add(base);
+      items.push({ path: d.localPath, title: d.title || path.basename(d.localPath), source: 'pinterest' });
+    }
+  } catch {}
+
+  return items.slice(0, 60);
 }
 
 function buildSeedDoc() {
@@ -279,7 +404,7 @@ export async function dispatchTool(name, args = {}) {
       const activeDoc = await readDoc(args.docId || meta.activeDocId || docs[0]?.id);
       const fonts = await listAllFonts();
       const zhuanCharset = await getZhuanbianCharset();
-      const imagePool = await getPinterestDownloads();
+      const imagePool = await getImagePool();
       return {
         docs,
         activeDoc,
@@ -287,6 +412,7 @@ export async function dispatchTool(name, args = {}) {
         fonts: fonts.map(({ path: _p, ...rest }) => rest),
         zhuanCharset,
         imagePool,
+        poolDir: POOL_DIR,
       };
     }
 
@@ -302,10 +428,18 @@ export async function dispatchTool(name, args = {}) {
           prevOutputRoot = prev.outputRoot || prev.workspaceDir || '';
         } catch {}
       }
+      const archivedBlocks = await Promise.all(
+        doc.blocks.map(async (b) => {
+          if (!b?.image) return b;
+          const pooled = await archiveImageToPool(b.image);
+          return pooled === b.image ? b : { ...b, image: pooled };
+        }),
+      );
       const outputRoot = doc.outputRoot || doc.workspaceDir || args.outputRoot || prevOutputRoot || '';
       const next = {
         ...doc,
         id,
+        blocks: archivedBlocks,
         ...(outputRoot ? { outputRoot } : {}),
         updatedAt: new Date().toISOString(),
       };
@@ -314,7 +448,7 @@ export async function dispatchTool(name, args = {}) {
       meta.activeDocId = id;
       await writeMeta(meta);
       const docs = await listDocs();
-      return { doc: next, docs };
+      return { doc: next, docs, imagePool: await getImagePool() };
     }
 
     case 'load_doc': {
@@ -396,9 +530,9 @@ export async function dispatchTool(name, args = {}) {
       const rawName = path.basename(String(args.fileName || `img-${Date.now()}.jpg`)).replace(/[\\/:*?"<>|]/g, '_');
       const b64 = String(args.base64 || '').replace(/^data:[^;]+;base64,/, '');
       if (!b64) throw new Error('缺少图片数据');
-      const dest = path.join(UPLOADS_DIR, `${Date.now()}-${rawName}`);
+      const dest = path.join(POOL_DIR, `${Date.now()}-${rawName}`);
       await fs.writeFile(dest, Buffer.from(b64, 'base64'));
-      return { path: dest, dataUrl: `data:${guessMime(dest)};base64,${b64}`, imagePool: await getPinterestDownloads() };
+      return { path: dest, dataUrl: `data:${guessMime(dest)};base64,${b64}`, imagePool: await getImagePool() };
     }
 
     case 'export_longform': {

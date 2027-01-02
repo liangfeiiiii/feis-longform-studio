@@ -895,7 +895,7 @@
   .cjk-gap { display: inline-block; width: 0.2em; }
   .nowrap { white-space: nowrap; }
   .num { font-variant-numeric: tabular-nums; }
-  .em-ink { font-weight: 400; color: var(--ink); }
+  .em-ink { font-weight: 500; color: var(--ink); }
   .punct-hang { display: inline-block; width: 0; overflow: visible; }
 
   .hero-cinema { position: relative; width: 360px; height: 552px; overflow: hidden; background: #141615; }
@@ -904,7 +904,7 @@
   .hero-cinema-inner { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 24px 32px; color: #F7F5EF; }
   .hero-brand { font-family: var(--f-en-sans); font-size: 11.5px; letter-spacing: 0.22em; color: rgba(247,245,239,0.88); }
   .hero-stack { margin-top: auto; margin-bottom: 30px; text-align: center; }
-  .hero-zh { font-family: var(--f-title); font-size: 29px; font-weight: 400; line-height: 1.38; letter-spacing: 0.08em; color: #FAF8F2; text-shadow: 0 2px 16px rgba(0,0,0,0.36); }
+  .hero-zh { font-family: var(--f-title); font-size: 29px; font-weight: 400; line-height: 1.38; letter-spacing: 0.08em; color: #FAF8F2; text-wrap: balance; text-shadow: 0 2px 16px rgba(0,0,0,0.36); }
   .hero-zh span { display: block; }
   .hero-en { margin: 8px 0; font-family: var(--f-en-serif); font-size: 14.5px; font-weight: 400; letter-spacing: 0.04em; line-height: 1.36; color: rgba(250,248,242,0.92); text-transform: uppercase; text-shadow: 0 1px 12px rgba(0,0,0,0.35); }
   .hero-en span { display: block; }
@@ -917,7 +917,7 @@
   .rail-box { position: relative; padding-left: 16px; }
   .rail-box::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--rule); }
   .rail-box::after { content: ""; position: absolute; left: -1.5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
-  .rail-title { font-family: var(--f-title); font-size: 27px; font-weight: 400; line-height: 1.34; letter-spacing: 0.03em; color: var(--ink); }
+  .rail-title { font-family: var(--f-title); font-size: 27px; font-weight: 400; line-height: 1.34; letter-spacing: 0.03em; color: var(--ink); text-wrap: balance; }
   .rail-title span { display: block; }
   .rail-en { margin-top: 14px; font-family: var(--f-en-serif); font-style: italic; font-size: 15px; letter-spacing: 0.03em; color: var(--muted); }
   .rail-photo { margin-top: 24px; margin-left: 16px; }
@@ -928,8 +928,39 @@
   .overlap-stage { position: relative; min-height: 316px; }
   .overlap-photo { width: 220px; margin-left: auto; padding-top: 44px; }
   .overlap-photo img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; filter: grayscale(100%) contrast(0.96) brightness(1.04); }
-  .overlap-title { position: absolute; top: 0; left: 0; width: 266px; font-family: var(--f-title); font-size: 26.5px; font-weight: 400; line-height: 1.34; color: var(--ink); z-index: 3; text-shadow: 0 0 12px var(--bg); }
+  .overlap-title { position: absolute; top: 0; left: 0; width: 266px; font-family: var(--f-title); font-size: 26.5px; font-weight: 400; line-height: 1.34; color: var(--ink); z-index: 3; text-wrap: balance; text-shadow: 0 0 12px var(--bg); }
   .overlap-title span { display: block; }
+
+  .hero-editorial-frame { padding: 30px 28px 22px; }
+  .ef-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .ef-brand { font-family: var(--f-en-sans); font-size: 11px; letter-spacing: 0.18em; color: var(--muted); }
+  .ef-foot { font-family: var(--f-en-serif); font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .ef-photo { width: 100%; margin-bottom: 24px; background: var(--surface); }
+  .ef-photo img { display: block; width: 100%; aspect-ratio: 4/4.3; object-fit: cover; }
+  .ef-title { font-family: var(--f-title); font-size: 26px; font-weight: 400; line-height: 1.36; letter-spacing: 0.04em; color: var(--ink); text-wrap: balance; }
+  .ef-title span { display: block; }
+  .ef-en { margin-top: 10px; font-family: var(--f-en-serif); font-size: 12.5px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; line-height: 1.5; }
+  .ef-en span { display: block; }
+
+  .hero-split-poster { padding: 30px 28px 0; }
+  .sp-brand { font-family: var(--f-en-sans); font-size: 11px; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 18px; }
+  .sp-title { font-family: var(--f-title); font-size: 28px; font-weight: 400; line-height: 1.3; letter-spacing: 0.02em; color: var(--ink); text-wrap: balance; }
+  .sp-title span { display: block; }
+  .sp-meta { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .sp-en { font-family: var(--f-en-serif); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .sp-zh-sub { font-family: var(--f-quote); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); white-space: nowrap; }
+  .sp-photo { margin: 20px -28px 0; }
+  .sp-photo img { display: block; width: 100%; aspect-ratio: 4/3.2; object-fit: cover; }
+
+  .hero-vertical-crest { padding: 30px 28px 22px; }
+  .vc-brand { font-family: var(--f-en-sans); font-size: 11px; letter-spacing: 0.18em; color: var(--muted); margin-bottom: 22px; }
+  .vc-grid { display: flex; gap: 18px; align-items: stretch; }
+  .vc-photo { flex: 1 1 0; min-width: 0; }
+  .vc-photo img { display: block; width: 100%; height: 330px; object-fit: cover; }
+  .vc-spine { flex: 0 0 auto; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 10px; padding-top: 4px; }
+  .vc-title { writing-mode: vertical-rl; font-family: var(--f-title); font-size: 23px; font-weight: 400; line-height: 1.48; letter-spacing: 0.14em; color: var(--ink); max-height: 330px; }
+  .vc-title span { display: inline-block; margin-left: 6px; }
+  .vc-en { margin-top: 16px; font-family: var(--f-en-serif); font-style: italic; font-size: 13px; letter-spacing: 0.04em; color: var(--muted); }
 
   .ink-blk { position: relative; height: 396px; overflow: hidden; }
   .ink-art { position: absolute; top: 10px; width: 244px; height: auto; filter: contrast(1.22) brightness(1.09); mix-blend-mode: multiply; opacity: 0.94; pointer-events: none; }
@@ -951,18 +982,39 @@
   .ink-left .ink-focal { left: 64px; }
   .ink-focal-char { font-family: var(--f-title); font-size: 46px; line-height: 1.1; color: var(--accent); }
   .ink-focal-en { margin-top: 2px; font-family: var(--f-en-script); font-size: 14px; color: var(--muted); }
+  .ink-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 36px 28px; height: auto; min-height: 310px; }
+  .ink-center .ink-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.14; top: 0; }
+  .ink-center .ink-c-vert { position: relative; z-index: 2; font-family: var(--f-title); font-size: 26px; letter-spacing: 0.24em; color: var(--ink); }
+  .ink-center .ink-c-script { position: relative; z-index: 2; margin-top: 6px; font-family: var(--f-en-script); font-size: 15.5px; color: var(--muted); }
+  .ink-center .ink-c-mid { position: relative; z-index: 2; margin-top: 18px; font-family: var(--f-sub); font-size: 16px; letter-spacing: 0.12em; line-height: 1.85; color: var(--ink); }
+  .ink-center .ink-c-mid span { display: block; }
+  .ink-center .ink-c-focal { position: relative; z-index: 2; margin-top: 18px; font-family: var(--f-title); font-size: 42px; color: var(--accent); line-height: 1; }
 
-  .ch-split { display: flex; justify-content: space-between; align-items: baseline; padding: 34px 28px 6px; }
-  .ch-center { text-align: center; padding: 38px 28px 8px; }
-  .ch-zh { font-family: var(--f-sub); font-size: 21px; letter-spacing: 0.14em; color: var(--ink); }
+  .ch-split { display: flex; justify-content: space-between; align-items: baseline; padding: 40px 28px 6px; gap: 12px; }
+  .ch-center { text-align: center; padding: 44px 28px 8px; }
+  .ch-zh { font-family: var(--f-sub); font-size: 21px; letter-spacing: 0.14em; color: var(--ink); text-wrap: balance; }
   .ch-en { font-family: var(--f-en-serif); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
   .ch-center .ch-en { display: block; margin-top: 4px; }
+  .ch-overline { padding: 42px 28px 6px; }
+  .ch-overline-inner { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .ch-eyebrow { padding: 44px 28px 4px; }
+  .ch-eyebrow .ch-en { display: block; font-size: 10.5px; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 5px; }
+  .ch-eyebrow .ch-zh { display: block; font-size: 22px; letter-spacing: 0.08em; }
+  .ch-seal { padding: 42px 28px 6px; display: flex; align-items: center; gap: 10px; }
+  .ch-seal-dot { width: 7px; height: 7px; background: var(--accent); flex-shrink: 0; }
+  .ch-seal .ch-zh { font-size: 20px; letter-spacing: 0.12em; }
+  .ch-seal .ch-en { margin-left: auto; font-size: 11px; }
 
-  .prose-narrow-left { padding: 26px 68px 8px 54px; }
-  .prose-offset-left { padding: 28px 78px 8px 28px; }
-  .prose-offset-right { padding: 28px 28px 8px 78px; }
-  .prose-standard { padding: 28px 28px 8px 28px; }
-  .body-p { font-family: var(--f-body); font-size: 14px; font-weight: 300; line-height: 1.92; letter-spacing: 0.03em; color: var(--ink-body); text-align: left; text-wrap: pretty; line-break: strict; }
+  .prose-narrow-left { padding: 24px 66px 8px 52px; }
+  .prose-offset-left { padding: 24px 76px 8px 28px; }
+  .prose-offset-right { padding: 24px 28px 8px 76px; }
+  .prose-standard { padding: 24px 28px 8px 28px; }
+  .prose-wide-margin { padding: 24px 44px 8px 44px; }
+  .prose-drop-cap { padding: 24px 32px 8px 32px; }
+  .body-p { font-family: var(--f-body); font-size: 14px; font-weight: 300; line-height: 1.92; letter-spacing: 0.03em; color: var(--ink-body); text-align: left; text-wrap: pretty; line-break: strict; text-autospace: normal; }
+  .prose-wide-margin .body-p { line-height: 2.02; font-size: 13.8px; letter-spacing: 0.035em; }
+  .prose-standard .body-p { line-height: 1.96; }
+  .prose-drop-cap .body-p:first-child::first-letter { float: left; font-family: var(--f-title); font-size: 38px; line-height: 0.94; padding: 4px 8px 2px 0; color: var(--accent); font-weight: 400; }
   .body-p + .body-p { margin-top: 20px; }
 
   .q-italic-right { padding: 28px 34px 26px 76px; text-align: right; }
@@ -972,6 +1024,15 @@
   .q-center-red .q-inner { font-family: var(--f-quote); font-size: 18px; line-height: 1.72; letter-spacing: 0.03em; color: var(--ink); }
   .q-left-tick { padding: 30px 40px 26px 46px; }
   .q-left-tick .q-inner { border-left: 1px solid var(--accent); padding-left: 14px; font-family: var(--f-quote); font-size: 16px; line-height: 1.8; color: var(--ink); }
+  .q-hairline { padding: 36px 36px 34px; text-align: center; }
+  .q-hairline-rule { width: 42px; height: 1px; background: var(--rule); margin: 0 auto; }
+  .q-hairline .q-inner { padding: 18px 0; font-family: var(--f-quote); font-size: 16.5px; line-height: 1.82; letter-spacing: 0.04em; color: var(--ink); }
+  .q-big-mark { padding: 28px 32px 26px 36px; position: relative; }
+  .q-big-glyph { font-family: var(--f-en-serif); font-size: 56px; line-height: 0.65; color: var(--accent); opacity: 0.42; margin-bottom: 6px; user-select: none; }
+  .q-big-mark .q-inner { font-family: var(--f-quote); font-size: 17px; line-height: 1.78; letter-spacing: 0.03em; color: var(--ink); }
+  .q-paper-inset { padding: 24px 28px; }
+  .q-paper-card { background: var(--surface); border-left: 2px solid var(--accent); padding: 20px 20px 20px 18px; }
+  .q-paper-card .q-inner { font-family: var(--f-quote); font-size: 15.5px; line-height: 1.84; letter-spacing: 0.03em; color: var(--ink); }
   .q-inner > span { display: block; }
   .q-inner .hl { display: inline; color: var(--accent); }
 
@@ -981,8 +1042,20 @@
   .cinema-copy { position: absolute; left: 24px; right: 24px; z-index: 2; text-align: center; color: #F7F5EF; }
   .cinema-bottom .cinema-copy { bottom: 32px; }
   .cinema-top .cinema-copy { top: 42px; }
-  .cinema-zh { font-family: var(--f-title); font-size: 26px; letter-spacing: 0.12em; line-height: 1.4; text-shadow: 0 2px 14px rgba(0,0,0,0.42); }
+  .cinema-zh { font-family: var(--f-title); font-size: 26px; letter-spacing: 0.12em; line-height: 1.4; text-wrap: balance; text-shadow: 0 2px 14px rgba(0,0,0,0.42); }
   .cinema-en { margin-top: 6px; font-family: var(--f-en-serif); font-size: 13px; letter-spacing: 0.06em; color: rgba(247,245,239,0.88); text-transform: uppercase; }
+  .cinema-framed { padding: 30px 28px 18px; }
+  .cinema-framed-pic { width: 100%; overflow: hidden; background: var(--surface); }
+  .cinema-framed-pic img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+  .cinema-framed-cap { margin-top: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .cinema-framed-zh { font-family: var(--f-sub); font-size: 14px; letter-spacing: 0.08em; color: var(--ink); }
+  .cinema-framed-en { font-family: var(--f-en-serif); font-size: 11px; letter-spacing: 0.07em; color: var(--muted); text-transform: uppercase; }
+  .cinema-offset { padding: 30px 28px 18px 64px; }
+  .cinema-offset-pic { width: 100%; overflow: hidden; background: var(--surface); }
+  .cinema-offset-pic img { display: block; width: 100%; aspect-ratio: 4/4.2; object-fit: cover; }
+  .cinema-offset-cap { margin-top: 10px; border-left: 1px solid var(--accent); padding-left: 10px; }
+  .cinema-offset-zh { font-family: var(--f-sub); font-size: 14px; letter-spacing: 0.08em; color: var(--ink); }
+  .cinema-offset-en { margin-top: 2px; font-family: var(--f-en-serif); font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
 
   .colophon-ink { position: relative; width: 360px; height: 214px; overflow: hidden; background: #171918; margin-top: 42px; }
   .colophon-ink img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; filter: invert(100%) contrast(0.75) brightness(0.26); opacity: 0.85; }
@@ -993,6 +1066,14 @@
   .colophon-clean { padding: 54px 28px 36px; display: flex; justify-content: space-between; align-items: baseline; }
   .colophon-clean .cb { font-family: var(--f-en-sans); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); }
   .colophon-clean .cs { font-family: var(--f-quote); font-size: 11px; letter-spacing: 0.18em; color: var(--muted); opacity: 0.78; }
+  .colophon-rule { padding: 48px 28px 36px; }
+  .colophon-rule-inner { border-top: 1px solid var(--rule); padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .colophon-rule .cb { font-family: var(--f-en-sans); font-size: 12px; letter-spacing: 0.16em; color: var(--ink); }
+  .colophon-rule .cs { font-family: var(--f-quote); font-size: 11px; letter-spacing: 0.18em; color: var(--muted); }
+  .colophon-seal { padding: 52px 28px 40px; text-align: center; }
+  .colophon-seal-mark { width: 6px; height: 6px; background: var(--accent); margin: 0 auto 14px; }
+  .colophon-seal .cb { font-family: var(--f-en-sans); font-size: 12.5px; letter-spacing: 0.22em; color: var(--ink); }
+  .colophon-seal .cs { margin-top: 6px; font-family: var(--f-quote); font-size: 11px; letter-spacing: 0.2em; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1133,13 +1214,13 @@
 
 <script>
 const BLOCK_META = {
-  hero:     { label: '开篇封面', desc: '全出血诗阵、左标尺报头或字压图角', variants: [['cinema', '全出血诗阵'], ['rail', '左标尺报头'], ['overlap', '字压图角']] },
-  ink:      { label: '水墨留白', desc: '东方枝干留白、竖排短词与朱砂点题字', variants: [['right-branch', '右枝左竖排'], ['left-branch', '左枝右竖排']] },
-  chapter:  { label: '双语章眉', desc: '大章节转场标题与高挑古典英文副标', variants: [['split', '左右对齐'], ['center', '居中微标']] },
-  prose:    { label: '正文段落', desc: '自带 Cuvii 留白、防行首中圆点与防孤字', variants: [['narrow-left', '左偏窄栏'], ['offset-left', '偏左错落'], ['offset-right', '偏右错落'], ['standard', '标准书页']] },
-  quote:    { label: '金句落版', desc: '右斜细宋、居中红标尺或左齐微竖线', variants: [['italic-right', '右斜细宋'], ['center-red', '居中红标尺'], ['left-tick', '左齐微竖线']] },
-  cinema:   { label: '摄影硬切', desc: '全宽情绪摄影转场幕，拉出黑白灰呼吸节奏', variants: [['bottom-copy', '底部压字'], ['top-copy', '顶部压字'], ['pure', '纯图留白']] },
-  colophon: { label: '刊尾落款', desc: '暗墨山水尾封或极简留白品牌落款', variants: [['ink-mountain', '暗墨山水'], ['clean', '极简留白']] },
+  hero:     { label: '开篇封面', desc: '全出血诗阵、左标尺、字压图角、留白画框、分栏海报或竖排书脊', variants: [['cinema', '全出血诗阵'], ['rail', '左标尺报头'], ['overlap', '字压图角'], ['editorial-frame', '留白画框'], ['split-poster', '上下分栏'], ['vertical-crest', '竖排书脊']] },
+  ink:      { label: '水墨留白', desc: '东方枝干留白、竖排短词或中轴素笺', variants: [['right-branch', '右枝左竖排'], ['left-branch', '左枝右竖排'], ['center-scroll', '中轴素笺']] },
+  chapter:  { label: '双语章眉', desc: '左右对齐、居中微标、上标尺、内紧外松眉标或朱砂点标', variants: [['split', '左右对齐'], ['center', '居中微标'], ['overline-rule', '上标尺'], ['margin-eyebrow', '内紧外松眉标'], ['seal-index', '朱砂点标']] },
+  prose:    { label: '正文段落', desc: '自带 Cuvii 留白、防孤字、宽留白版心与首字下沉', variants: [['narrow-left', '左偏窄栏'], ['offset-left', '偏左错落'], ['offset-right', '偏右错落'], ['standard', '标准书页'], ['wide-margin', '宽留白版心'], ['drop-cap', '首字下沉']] },
+  quote:    { label: '金句落版', desc: '右斜细宋、居中红标尺、左齐竖线、双线留白、巨型引号或素笺夹页', variants: [['italic-right', '右斜细宋'], ['center-red', '居中红标尺'], ['left-tick', '左齐微竖线'], ['hairline-margin', '双线留白'], ['big-quote-mark', '巨型引号'], ['paper-inset', '素笺夹页']] },
+  cinema:   { label: '摄影硬切', desc: '全宽压字、纯图留白、白边画廊或偏置画幅', variants: [['bottom-copy', '底部压字'], ['top-copy', '顶部压字'], ['pure', '纯图留白'], ['framed-gallery', '白边画廊'], ['offset-caption', '偏置画幅']] },
+  colophon: { label: '刊尾落款', desc: '暗墨山水、极简留白、顶线落款或素心印尾', variants: [['ink-mountain', '暗墨山水'], ['clean', '极简留白'], ['rule-colophon', '顶线落款'], ['seal-footer', '素心印尾']] },
 };
 
 const PAGE_TARGET_H = 720; // 与导出器防腰斩节奏一致（每页约 2100px 高清印张）
@@ -1152,6 +1233,7 @@ const state = {
   fonts: [],
   zhuanSet: new Set(),
   imagePool: [],
+  poolDir: '',
   imageCache: new Map(),
   loadedFonts: new Set(),
   selectedBlockId: null,
@@ -1260,6 +1342,7 @@ function applyPageThemeVars(el) {
   if (!st || !state.doc) return;
   const f = { ...st.defaults, ...(state.doc.fonts || {}) };
   el.style.setProperty('--bg', st.bg);
+  el.style.setProperty('--surface', st.surface || 'rgba(44, 41, 36, 0.045)');
   el.style.setProperty('--ink', st.ink);
   el.style.setProperty('--ink-body', st.inkBody);
   el.style.setProperty('--muted', st.muted);
@@ -1382,6 +1465,15 @@ function renderBlockHtml(b) {
     if (v === 'overlap') {
       return `<section class="hero-overlap"${ov}><div class="brand-plain">${brand}</div><div class="overlap-stage">${img ? `<div class="overlap-photo"><img src="${img}"/></div>` : ''}<h1 class="overlap-title">${tLines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1></div></section>`;
     }
+    if (v === 'editorial-frame') {
+      return `<section class="hero-editorial-frame"${ov}><div class="ef-top"><span class="ef-brand">${brand}</span>${b.footEn ? `<span class="ef-foot">${esc(b.footEn)}</span>` : ''}</div>${img ? `<div class="ef-photo"><img src="${img}"/></div>` : ''}<h1 class="ef-title">${tLines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1>${eLines.length ? `<div class="ef-en">${eLines.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}</section>`;
+    }
+    if (v === 'split-poster') {
+      return `<section class="hero-split-poster"${ov}><div class="sp-brand">${brand}</div><h1 class="sp-title">${tLines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1><div class="sp-meta"><span class="sp-en">${esc(eLines[0] || b.footEn || '')}</span>${b.footZh ? `<span class="sp-zh-sub">${esc(b.footZh)}</span>` : ''}</div>${img ? `<div class="sp-photo"><img src="${img}"/></div>` : ''}</section>`;
+    }
+    if (v === 'vertical-crest') {
+      return `<section class="hero-vertical-crest"${ov}><div class="vc-brand">${brand}</div><div class="vc-grid">${img ? `<div class="vc-photo"><img src="${img}"/></div>` : ''}<div class="vc-spine"><h1 class="vc-title">${tLines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1></div></div>${eLines.length ? `<div class="vc-en">${esc(eLines.join(' / '))}</div>` : ''}</section>`;
+    }
     const topZh = tLines.slice(0, 1);
     const botZh = tLines.slice(1);
     return `<section class="hero-cinema"${ov}>${img ? `<img src="${img}"/>` : ''}<div class="hero-cinema-inner"><div class="hero-brand">${brand}</div><div class="hero-stack"><h1 class="hero-zh">${topZh.map((l) => `<span>${esc(l)}</span>`).join('')}</h1>${eLines.length ? `<div class="hero-en">${eLines.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}${botZh.length ? `<div class="hero-zh">${botZh.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}</div><div class="hero-foot">${b.footZh ? `<div class="hero-foot-zh">${esc(b.footZh)}</div>` : ''}${b.footEn ? `<div class="hero-foot-en">${esc(b.footEn)}</div>` : ''}</div></div></section>`;
@@ -1389,12 +1481,24 @@ function renderBlockHtml(b) {
 
   if (b.type === 'ink') {
     const img = getImgUrlSync(b.image);
-    const cls = v === 'left-branch' ? 'ink-left' : 'ink-right';
     const midLines = (b.midLines || []).filter(Boolean);
+    if (v === 'center-scroll') {
+      return `<section class="ink-blk ink-center"${ov}>${img ? `<img class="ink-art" src="${img}"/>` : ''}${b.vertText ? `<div class="ink-c-vert">${esc(b.vertText)}</div>` : ''}${b.scriptA ? `<div class="ink-c-script">${esc(b.scriptA)}</div>` : ''}<div class="ink-c-mid">${midLines.map((l) => `<span>${esc(l)}</span>`).join('')}</div>${b.focalChar ? `<div class="ink-c-focal">${esc(b.focalChar)}</div>` : ''}</section>`;
+    }
+    const cls = v === 'left-branch' ? 'ink-left' : 'ink-right';
     return `<section class="ink-blk ${cls}"${ov}>${img ? `<img class="ink-art" src="${img}"/>` : ''}${b.vertText ? `<div class="ink-vert">${esc(b.vertText)}</div>` : ''}${b.scriptA ? `<div class="ink-script-a">${esc(b.scriptA)}</div>` : ''}<div class="ink-mid">${midLines.map((l) => `<span>${esc(l)}</span>`).join('')}${b.scriptB ? `<div class="ink-script-b">${esc(b.scriptB)}</div>` : ''}</div>${b.focalChar ? `<div class="ink-focal"><div class="ink-focal-char">${esc(b.focalChar)}</div>${b.focalEn ? `<div class="ink-focal-en">${esc(b.focalEn)}</div>` : ''}</div>` : ''}</section>`;
   }
 
   if (b.type === 'chapter') {
+    if (v === 'overline-rule') {
+      return `<section class="ch-overline"${ov}><div class="ch-overline-inner"><span class="ch-zh">${esc(b.zh || '')}</span><span class="ch-en">${esc(b.en || '')}</span></div></section>`;
+    }
+    if (v === 'margin-eyebrow') {
+      return `<section class="ch-eyebrow"${ov}>${b.en ? `<span class="ch-en">${esc(b.en)}</span>` : ''}<span class="ch-zh">${esc(b.zh || '')}</span></section>`;
+    }
+    if (v === 'seal-index') {
+      return `<section class="ch-seal"${ov}><span class="ch-seal-dot"></span><span class="ch-zh">${esc(b.zh || '')}</span><span class="ch-en">${esc(b.en || '')}</span></section>`;
+    }
     return `<section class="${v === 'center' ? 'ch-center' : 'ch-split'}"${ov}><span class="ch-zh">${esc(b.zh || '')}</span><span class="ch-en">${esc(b.en || '')}</span></section>`;
   }
 
@@ -1406,24 +1510,45 @@ function renderBlockHtml(b) {
   if (b.type === 'quote') {
     const lines = (b.lines || []).filter(Boolean);
     const hl = b.highlight || '';
-    const isCenter = v === 'center-red';
-    const cls = isCenter ? 'q-center-red' : v === 'left-tick' ? 'q-left-tick' : 'q-italic-right';
+    const isCenter = v === 'center-red' || v === 'hairline-margin';
     const inner = lines.map((l) => {
       const base = isCenter ? formatCenteredLine(l) : esc(l);
       const eh = esc(hl);
       return `<span>${hl && base.includes(eh) ? base.replace(eh, `<span class="hl">${eh}</span>`) : base}</span>`;
     }).join('');
-    return `<section class="${cls}"${ov}>${isCenter ? '<div class="q-red-mark"></div>' : ''}<div class="q-inner">${inner}</div></section>`;
+    if (v === 'hairline-margin') {
+      return `<section class="q-hairline"${ov}><div class="q-hairline-rule"></div><div class="q-inner">${inner}</div><div class="q-hairline-rule"></div></section>`;
+    }
+    if (v === 'big-quote-mark') {
+      return `<section class="q-big-mark"${ov}><div class="q-big-glyph">&ldquo;</div><div class="q-inner">${inner}</div></section>`;
+    }
+    if (v === 'paper-inset') {
+      return `<section class="q-paper-inset"${ov}><div class="q-paper-card"><div class="q-inner">${inner}</div></div></section>`;
+    }
+    const cls = v === 'center-red' ? 'q-center-red' : v === 'left-tick' ? 'q-left-tick' : 'q-italic-right';
+    return `<section class="${cls}"${ov}>${v === 'center-red' ? '<div class="q-red-mark"></div>' : ''}<div class="q-inner">${inner}</div></section>`;
   }
 
   if (b.type === 'cinema') {
     const img = getImgUrlSync(b.image);
+    if (v === 'framed-gallery') {
+      return `<section class="cinema-framed"${ov}>${img ? `<div class="cinema-framed-pic"><img src="${img}"/></div>` : ''}${b.zh || b.en ? `<div class="cinema-framed-cap">${b.zh ? `<span class="cinema-framed-zh">${esc(b.zh)}</span>` : ''}${b.en ? `<span class="cinema-framed-en">${esc(b.en)}</span>` : ''}</div>` : ''}</section>`;
+    }
+    if (v === 'offset-caption') {
+      return `<section class="cinema-offset"${ov}>${img ? `<div class="cinema-offset-pic"><img src="${img}"/></div>` : ''}${b.zh || b.en ? `<div class="cinema-offset-cap">${b.zh ? `<div class="cinema-offset-zh">${esc(b.zh)}</div>` : ''}${b.en ? `<div class="cinema-offset-en">${esc(b.en)}</div>` : ''}</div>` : ''}</section>`;
+    }
     const cls = v === 'top-copy' ? 'cinema-top' : 'cinema-bottom';
     return `<section class="cinema-cut ${cls}"${ov}>${img ? `<img src="${img}"/>` : ''}${v === 'pure' ? '' : `<div class="cinema-copy">${b.zh ? `<div class="cinema-zh">${esc(b.zh)}</div>` : ''}${b.en ? `<div class="cinema-en">${esc(b.en)}</div>` : ''}</div>`}</section>`;
   }
 
   if (b.type === 'colophon') {
     const img = getImgUrlSync(b.image);
+    if (v === 'rule-colophon') {
+      return `<footer class="colophon-rule"${ov}><div class="colophon-rule-inner"><span class="cb">${brand}</span>${b.sub ? `<span class="cs">${esc(b.sub)}</span>` : ''}</div></footer>`;
+    }
+    if (v === 'seal-footer') {
+      return `<footer class="colophon-seal"${ov}><div class="colophon-seal-mark"></div><div class="cb">${brand}</div>${b.sub ? `<div class="cs">${esc(b.sub)}</div>` : ''}</footer>`;
+    }
     if (v === 'clean' || !img) {
       return `<footer class="colophon-clean"${ov}><span class="cb">${brand}</span>${b.sub ? `<span class="cs">${esc(b.sub)}</span>` : ''}</footer>`;
     }
@@ -1632,21 +1757,27 @@ function handleBlockAction(bid, act) {
     const vars = (BLOCK_META[blk.type]?.variants || []).map((x) => x[0]);
     const titleFonts = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.custom)).map((f) => f.family);
     const enFonts = state.fonts.filter((f) => !f.hiddenInPicker && (f.role.startsWith('en-') || f.custom)).map((f) => f.family);
-    const bodyFonts = state.fonts.filter((f) => f.role === 'body').map((f) => f.family);
+    const bodyFonts = state.fonts.filter((f) => f.role === 'body' || f.custom).map((f) => f.family);
+    const quoteFonts = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.role === 'body' || f.custom)).map((f) => f.family);
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const pickOther = (arr, cur) => {
+      const rest = arr.filter((x) => x !== cur);
+      return rest.length ? pick(rest) : cur;
+    };
     mutateDoc((d) => {
       const target = d.blocks[idx];
-      if (vars.length > 1) target.variant = pick(vars);
-      target.fontOverride = {
-        ...(target.fontOverride || {}),
-        title: pick(titleFonts),
-        sub: pick(titleFonts),
-        enSerif: pick(enFonts),
-        enScript: pick(enFonts),
-        body: pick(bodyFonts),
-      };
+      if (vars.length > 1) target.variant = pickOther(vars, target.variant);
+      const ov = { ...(target.fontOverride || {}) };
+      if (['hero', 'ink', 'cinema'].includes(target.type)) ov.title = pick(titleFonts);
+      if (['chapter', 'ink', 'cinema'].includes(target.type)) ov.sub = pick(titleFonts);
+      if (['hero', 'chapter', 'cinema', 'quote'].includes(target.type)) ov.enSerif = pick(enFonts);
+      if (target.type === 'ink') ov.enScript = pick(enFonts);
+      if (target.type === 'prose') ov.body = pick(bodyFonts);
+      if (['quote', 'colophon', 'hero'].includes(target.type)) ov.quote = pick(quoteFonts);
+      target.fontOverride = ov;
     });
-    toast('单块积木已切换新灵感');
+    const nextLabel = BLOCK_META[blk.type]?.variants.find((x) => x[0] === state.doc.blocks[idx].variant)?.[1] || '';
+    toast(`单块换灵感：${nextLabel}`);
   } else if (act === 'edit') {
     state.selectedBlockId = bid;
     state.drawerMode = 'block';
@@ -1721,7 +1852,7 @@ function renderTopControls() {
   document.getElementById('btnViewPaged').classList.toggle('active', state.viewMode === 'paged');
   document.getElementById('btnFonts').classList.toggle('active', state.drawerMode === 'fonts');
 
-  // 二层左区：四套风格色卡
+  // 二层左区：9 套风格色卡（支持滚轮横向滚动）
   const tabs = document.getElementById('styleTabs');
   tabs.innerHTML = `<span class="deck-label">风格</span>` + state.styles.map((s) => `
     <button class="style-tab${s.id === state.doc?.style ? ' active' : ''}" data-sid="${s.id}" title="${esc(s.desc)}">
@@ -1733,14 +1864,13 @@ function renderTopControls() {
     btn.onclick = () => {
       const target = state.styles.find((s) => s.id === btn.dataset.sid);
       if (!target) return;
+      const lp = target.layoutProfile || {};
       mutateDoc((d) => {
         d.style = target.id;
         d.fonts = { ...target.defaults };
         d.blocks.forEach((b) => {
           delete b.fontOverride;
-          if (b.type === 'hero') b.variant = target.id === 'cold-math' ? 'rail' : target.id === 'cotton-ink' ? 'overlap' : 'cinema';
-          if (b.type === 'quote') b.variant = target.id === 'cold-math' ? 'center-red' : 'italic-right';
-          if (b.type === 'colophon') b.variant = target.id === 'linen-eastern' || target.id === 'night-ink' ? 'ink-mountain' : 'clean';
+          if (lp[b.type]) b.variant = lp[b.type];
         });
       });
       toast(`已切换风格：${target.name}`);
@@ -1808,6 +1938,10 @@ function renderDrawer() {
         <label>正文阅读字体</label>
         <select id="gFontBody">${mkOpts((f) => f.role === 'body' || f.custom, curF.bodyFont)}</select>
       </div>
+      <div class="field">
+        <label>金句落版字体</label>
+        <select id="gFontQuote">${mkOpts((f) => f.role === 'title' || f.role === 'body' || f.custom, curF.quoteFont)}</select>
+      </div>
 
       <div class="section-title" style="margin-top:6px;">拖入安装新字体</div>
       <div class="drop-box" id="fontDrop">
@@ -1848,6 +1982,9 @@ function renderDrawer() {
     };
     document.getElementById('gFontBody').onchange = (e) => {
       mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), bodyFont: e.target.value }; });
+    };
+    document.getElementById('gFontQuote').onchange = (e) => {
+      mutateDoc((d) => { d.fonts = { ...(d.fonts || {}), quoteFont: e.target.value }; });
     };
 
     const drop = document.getElementById('fontDrop');
@@ -1959,10 +2096,13 @@ function renderDrawer() {
   if (['hero', 'ink', 'cinema', 'colophon'].includes(blk.type)) {
     fieldsHtml += `
       <div class="field">
-        <label>更换配图（拖入本地图片，或点选 Pinterest 原图池）</label>
-        <div class="drop-box" id="imgDrop">拖入或点击上传新图片<input type="file" id="imgFileInput" accept="image/*" hidden/></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <label>更换配图（插件图池与最近素材）</label>
+          ${state.poolDir ? '<button type="button" class="btn xs" id="btnOpenPool" title="打开插件内置图池目录 assets/pool">打开图池目录</button>' : ''}
+        </div>
+        <div class="drop-box" id="imgDrop">拖入或点击上传新图片（自动存入插件 assets/pool）<input type="file" id="imgFileInput" accept="image/*" hidden/></div>
         <div class="img-grid" id="imgPoolGrid" style="margin-top:6px;">
-          ${state.imagePool.slice(0, 12).map((it) => {
+          ${state.imagePool.slice(0, 18).map((it) => {
             const url = getImgUrlSync(it.path);
             return `<div class="img-thumb${blk.image === it.path ? ' active' : ''}" data-imgp="${esc(it.path)}" title="${esc(it.title)}">${url ? `<img src="${url}"/>` : ''}</div>`;
           }).join('')}
@@ -2026,8 +2166,12 @@ function renderDrawer() {
     imgDrop.ondragleave = () => imgDrop.classList.remove('over');
     imgDrop.ondrop = (e) => { e.preventDefault(); imgDrop.classList.remove('over'); upImg(e.dataTransfer.files[0]); };
     document.querySelectorAll('#imgPoolGrid .img-thumb').forEach((el) => {
-      el.onclick = () => { mutateDoc(() => { blk.image = el.dataset.imgp; }); toast('已替换为选中原图'); };
+      el.onclick = () => { mutateDoc(() => { blk.image = el.dataset.imgp; }); toast('已替换配图（保存时自动归档至插件图池）'); };
     });
+    const openPoolBtn = document.getElementById('btnOpenPool');
+    if (openPoolBtn && state.poolDir) {
+      openPoolBtn.onclick = () => callTool('open_folder', { path: state.poolDir }).catch((e) => toast(`打开失败：${e.message}`));
+    }
   }
 }
 
@@ -2062,15 +2206,41 @@ document.getElementById('btnViewScroll').onclick = () => setViewMode('scroll');
 document.getElementById('btnViewPaged').onclick = () => setViewMode('paged');
 document.getElementById('hudSwitchBtn').onclick = () => setViewMode(state.viewMode === 'scroll' ? 'paged' : 'scroll');
 
+document.getElementById('styleTabs').addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.currentTarget.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }
+}, { passive: false });
+
 document.getElementById('btnRandom').onclick = () => {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const st = pick(state.styles);
+  const pickOther = (arr, cur) => {
+    const rest = arr.filter((x) => x !== cur);
+    return rest.length ? pick(rest) : cur;
+  };
+  const st = pickOther(state.styles, getStyleObj());
   const titlePool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.custom)).map((f) => f.family);
   const enPool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'en-serif' || f.role === 'en-sans')).map((f) => f.family);
   const enScriptPool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role.startsWith('en-') || f.custom)).map((f) => f.family);
-  const bodyPool = state.fonts.filter((f) => f.role === 'body').map((f) => f.family);
-  const proseLayout = pick(['narrow-left', 'offset-left', 'standard']);
-  const quoteLayout = pick(['italic-right', 'center-red', 'left-tick']);
+  const bodyPool = state.fonts.filter((f) => f.role === 'body' || f.custom).map((f) => f.family);
+  const quotePool = state.fonts.filter((f) => !f.hiddenInPicker && (f.role === 'title' || f.role === 'body' || f.custom)).map((f) => f.family);
+
+  const heroVars = BLOCK_META.hero.variants.map((x) => x[0]);
+  const inkVars = BLOCK_META.ink.variants.map((x) => x[0]);
+  const chVars = BLOCK_META.chapter.variants.map((x) => x[0]);
+  const proseVars = BLOCK_META.prose.variants.map((x) => x[0]);
+  const quoteVars = BLOCK_META.quote.variants.map((x) => x[0]);
+  const cinemaVars = BLOCK_META.cinema.variants.map((x) => x[0]);
+  const coloVars = BLOCK_META.colophon.variants.map((x) => x[0]);
+
+  // 积木式节奏随机：正文可选统一栏宽或错落交替，章眉/金句/硬切全维随机组合
+  const chapterLayout = pick(chVars);
+  const proseBase = pick(proseVars);
+  const proseAlt = pickOther(proseVars, proseBase);
+  const useAlternatingProse = Math.random() < 0.55;
+  const useFirstDropCap = Math.random() < 0.35;
+
   mutateDoc((d) => {
     d.style = st.id;
     d.fonts = {
@@ -2080,15 +2250,24 @@ document.getElementById('btnRandom').onclick = () => {
       enSerifFont: pick(enPool),
       enScriptFont: pick(enScriptPool),
       bodyFont: pick(bodyPool),
+      quoteFont: pick(quotePool),
     };
+    let proseIdx = 0;
     d.blocks.forEach((b) => {
       delete b.fontOverride;
-      if (b.type === 'hero') b.variant = pick(['cinema', 'rail', 'overlap']);
-      if (b.type === 'prose') b.variant = proseLayout;
-      if (b.type === 'quote') b.variant = quoteLayout;
+      if (b.type === 'hero') b.variant = pickOther(heroVars, b.variant);
+      else if (b.type === 'ink') b.variant = pick(inkVars);
+      else if (b.type === 'chapter') b.variant = chapterLayout;
+      else if (b.type === 'prose') {
+        if (proseIdx === 0 && useFirstDropCap) b.variant = 'drop-cap';
+        else b.variant = useAlternatingProse && proseIdx % 2 === 1 ? proseAlt : proseBase;
+        proseIdx++;
+      } else if (b.type === 'quote') b.variant = pick(quoteVars);
+      else if (b.type === 'cinema') b.variant = pick(cinemaVars);
+      else if (b.type === 'colophon') b.variant = pick(coloVars);
     });
   });
-  toast(`灵感切换：${st.name} · ${shortFontLabel(state.doc.fonts.titleFont)}`);
+  toast(`灵感碰撞：${st.name} · ${shortFontLabel(state.doc.fonts.titleFont)} · 全积木已重排`);
 };
 
 function doUndo() {
@@ -2201,6 +2380,7 @@ async function init() {
     state.fonts = data.fonts || [];
     state.zhuanSet = new Set(data.zhuanCharset || '');
     state.imagePool = data.imagePool || [];
+    state.poolDir = data.poolDir || '';
     renderAll();
     await loadAllNeededFonts();
     renderStage();
