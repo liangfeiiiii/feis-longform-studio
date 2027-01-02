@@ -393,14 +393,18 @@ ${fontFaceCss}
 </html>`;
 }
 
+function cssFont(name) {
+  return `'${String(name || '').replace(/['"\\]/g, '')}'`;
+}
+
 function inlineStyleOverride(block) {
   const parts = [];
-  if (block.fontOverride?.title) parts.push(`--f-title:"${block.fontOverride.title}","Songti SC",serif`);
-  if (block.fontOverride?.sub) parts.push(`--f-sub:"${block.fontOverride.sub}","Songti SC",serif`);
-  if (block.fontOverride?.body) parts.push(`--f-body:"${block.fontOverride.body}","PingFang SC",sans-serif`);
-  if (block.fontOverride?.enSerif) parts.push(`--f-en-serif:"${block.fontOverride.enSerif}","Cormorant Garamond",serif`);
-  if (block.fontOverride?.enScript) parts.push(`--f-en-script:"${block.fontOverride.enScript}","La Belle Aurore",cursive`);
-  if (block.fontOverride?.quote) parts.push(`--f-quote:"${block.fontOverride.quote}","Songti SC",serif`);
+  if (block.fontOverride?.title) parts.push(`--f-title:${cssFont(block.fontOverride.title)},'Songti SC',serif`);
+  if (block.fontOverride?.sub) parts.push(`--f-sub:${cssFont(block.fontOverride.sub)},'Songti SC',serif`);
+  if (block.fontOverride?.body) parts.push(`--f-body:${cssFont(block.fontOverride.body)},'PingFang SC',sans-serif`);
+  if (block.fontOverride?.enSerif) parts.push(`--f-en-serif:${cssFont(block.fontOverride.enSerif)},'Cormorant Garamond',serif`);
+  if (block.fontOverride?.enScript) parts.push(`--f-en-script:${cssFont(block.fontOverride.enScript)},'La Belle Aurore',cursive`);
+  if (block.fontOverride?.quote) parts.push(`--f-quote:${cssFont(block.fontOverride.quote)},'Songti SC',serif`);
   return parts.length ? ` style="${parts.join(';')}"` : '';
 }
 

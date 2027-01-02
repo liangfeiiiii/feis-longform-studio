@@ -1351,15 +1351,19 @@ function getImgUrlSync(p) {
   return '';
 }
 
+function cssFont(name) {
+  return `'${String(name || '').replace(/['"\\]/g, '')}'`;
+}
+
 function inlineStyleOv(b) {
   const o = b.fontOverride || {};
   const arr = [];
-  if (o.title) arr.push(`--f-title:"${o.title}","Songti SC",serif`);
-  if (o.sub) arr.push(`--f-sub:"${o.sub}","Songti SC",serif`);
-  if (o.body) arr.push(`--f-body:"${o.body}","PingFang SC",sans-serif`);
-  if (o.enSerif) arr.push(`--f-en-serif:"${o.enSerif}","Cormorant Garamond",serif`);
-  if (o.enScript) arr.push(`--f-en-script:"${o.enScript}","La Belle Aurore",cursive`);
-  if (o.quote) arr.push(`--f-quote:"${o.quote}","Songti SC",serif`);
+  if (o.title) arr.push(`--f-title:${cssFont(o.title)},'Songti SC',serif`);
+  if (o.sub) arr.push(`--f-sub:${cssFont(o.sub)},'Songti SC',serif`);
+  if (o.body) arr.push(`--f-body:${cssFont(o.body)},'PingFang SC',sans-serif`);
+  if (o.enSerif) arr.push(`--f-en-serif:${cssFont(o.enSerif)},'Cormorant Garamond',serif`);
+  if (o.enScript) arr.push(`--f-en-script:${cssFont(o.enScript)},'La Belle Aurore',cursive`);
+  if (o.quote) arr.push(`--f-quote:${cssFont(o.quote)},'Songti SC',serif`);
   return arr.length ? ` style="${arr.join(';')}"` : '';
 }
 
