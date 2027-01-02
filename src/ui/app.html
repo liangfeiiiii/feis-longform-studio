@@ -1097,6 +1097,12 @@
             <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
+        <button class="btn ghost icon-only" id="btnCopyTitle" title="复制文章标题">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M10.5 5.5V3.9C10.5 3.1 9.9 2.5 9.1 2.5H3.9C3.1 2.5 2.5 3.1 2.5 3.9V9.1C2.5 9.9 3.1 10.5 3.9 10.5H5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
 
       <!-- 中区：核心视图切换（长卷 / 智能分页灯箱） -->
@@ -1168,6 +1174,7 @@
   <div class="export-bar hidden" id="exportBar">
     <span id="exportInfo">已导出真 1080px 高清切片</span>
     <div class="zone">
+      <button class="btn xs" id="btnCopyTitleExport">复制标题</button>
       <button class="btn accent xs" id="btnCopyWx">一键复制贴进公众号</button>
       <button class="btn xs" id="btnOpenDir">打开目录</button>
       <button class="btn xs" id="btnCloseExport">×</button>
@@ -2069,6 +2076,14 @@ function renderDrawer() {
     fieldsHtml += `<div class="field"><label>正文内容（空一行分段）</label><textarea id="edParas" style="min-height:160px;">${esc((blk.paragraphs || []).join('\n\n'))}</textarea></div>`;
   }
   if (blk.type === 'hero') {
+    fieldsHtml += `
+      <div class="field">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <label>文章标题（公众号发稿标题）</label>
+          <button type="button" class="btn xs" id="btnCopyTitleDrawer">复制标题</button>
+        </div>
+        <input type="text" id="edDocTitle" value="${esc(state.doc.title || '')}"/>
+      </div>`;
     fieldsHtml += `<div class="field"><label>中文主标题（每行一句）</label><textarea id="edTitleLines">${esc((blk.titleLines || []).join('\n'))}</textarea></div>`;
     fieldsHtml += `<div class="field"><label>英文紧咬副标（每行一句）</label><textarea id="edEnLines">${esc((blk.enLines || []).join('\n'))}</textarea></div>`;
     fieldsHtml += `<div class="field"><label>底部导语（中 / 英）</label><input type="text" id="edFootZh" value="${esc(blk.footZh || '')}" placeholder="中文导语"/><input type="text" id="edFootEn" value="${esc(blk.footEn || '')}" placeholder="ENGLISH LINE" style="margin-top:4px;"/></div>`;
@@ -2127,7 +2142,10 @@ function renderDrawer() {
   bindVal('edFontBody', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), body: v || undefined }; }, 'change');
   bindVal('edFontQuote', (v) => { blk.fontOverride = { ...(blk.fontOverride || {}), quote: v || undefined }; }, 'change');
   bindVal('edParas', (v) => { blk.paragraphs = v.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); });
+  bindVal('edDocTitle', (v) => { state.doc.title = v; });
   bindVal('edTitleLines', (v) => { blk.titleLines = v.split('\n').map((s) => s.trim()).filter(Boolean); });
+  const copyTitleDrawerBtn = document.getElementById('btnCopyTitleDrawer');
+  if (copyTitleDrawerBtn) copyTitleDrawerBtn.onclick = copyArticleTitle;
   bindVal('edEnLines', (v) => { blk.enLines = v.split('\n').map((s) => s.trim()).filter(Boolean); });
   bindVal('edFootZh', (v) => { blk.footZh = v; });
   bindVal('edFootEn', (v) => { blk.footEn = v; });
@@ -2334,6 +2352,38 @@ document.getElementById('btnExport').onclick = async () => {
     btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>导出 1080px`;
   }
 };
+
+async function copyPlainText(text) {
+  const s = String(text || '').trim();
+  if (!s) return false;
+  try {
+    await navigator.clipboard.writeText(s);
+    return true;
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = s;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+async function copyArticleTitle() {
+  const hero = (state.doc?.blocks || []).find((b) => b.type === 'hero');
+  const title = String(state.doc?.title || (hero?.titleLines || []).join('，') || '').trim();
+  if (!title) { toast('当前没有可复制的文章标题'); return; }
+  const ok = await copyPlainText(title);
+  toast(ok ? `已复制标题：${title}` : '复制失败，请重试');
+}
+
+document.getElementById('btnCopyTitle').onclick = copyArticleTitle;
+document.getElementById('btnCopyTitleExport').onclick = copyArticleTitle;
 
 document.getElementById('btnCopyWx').onclick = async () => {
   const html = state.exportResult?.wechatHtml;
